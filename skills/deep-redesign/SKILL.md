@@ -86,7 +86,7 @@ One install brings what the method leans on:
 |---|---|---|
 | `humanizer` skill | The copy pass in phase 3 and every report: strips generated patterns, matches the owner's voice from a sample of their writing | `skills/humanizer` (MIT, by Siqi Chen) |
 | Playwright MCP server | Hands-on browsing while building and reviewing: screenshots at real viewports, page state, clicking through a flow | `.mcp.json` in the plugin, runs `npx @playwright/mcp` |
-| Playwright library | The eight scripts | `scripts/package.json` |
+| Playwright library | The ten scripts | `scripts/package.json` |
 
 Design skills for taste, motion, interface polish and critique help in phases 3 to 5 but aren't bundled. The README's "Skills that help" table lists the ones used before, with install commands. Use any that are installed; ask the owner before installing new ones.
 
