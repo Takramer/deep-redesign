@@ -13,6 +13,14 @@ The rules are drawn from real review corrections on built sites. Each one says h
 - Severity: **block** = a reader sees it without looking for it, or it makes the page read as unfinished or generated; do not ship. **fix** = a careful reader sees it; fix before sign-off. **note** = a judgment call; report it and let the owner decide.
 - Where a check says *judgment*, answer the anchor question in one sentence with evidence (a screenshot crop, a count). "Feels off" is not a finding.
 
+## Optical alignment
+
+### O1. The eye outranks the measurement — fix
+Human perception decides alignment. Equal numbers can look unequal, because shape, weight and letterforms change where the eye places an edge or a centre. When the measurement and the eye disagree, the eye wins.
+**How to check:** Eyes at 3x on every control, icon, heading edge, image pair and text-beside-image row. Anchor question: does it look centred, level and flush to a person? Treat script findings as places to look. A `data-optical` element is a deliberate nudge: fail it only if it looks wrong.
+**Fail:** a play triangle centred by its box and so sitting left; a circle the same height as a square and so looking smaller; a large heading whose side bearing leaves it inset from the text below; text beside an image aligned by line box, so its capitals sit under the image's top edge.
+**Pass:** the triangle shifted toward its point; the circle overshooting by a pixel or two; the heading's stem on the column edge; capitals on the image's top edge and the last baseline on its foot.
+
 ## Rhythm and spacing
 
 ### R1. One spacing scale — fix

@@ -2,17 +2,25 @@
 //   node align.mjs <url|build-dir> [paths...] [--widths=390,768,1440] [--tol=1] [--shots=out-dir]
 //   node align.mjs --self-test
 // Checks, at each width, after scrolling the page once so lazy content is in:
-//   centre   an icon or one-line label sits off the centre of its button, pill, chip or tag
-//   double   two borders touch side by side and draw one 2 px line where a 1 px line was meant
+//   centre   an icon or one-line label sits off the centre of its button, pill, chip or tag. Box maths,
+//            so a prompt to look at 3x, not a verdict: data-optical on the control or its icon marks a
+//            deliberate optical nudge and skips this check.
+//   double   two borders touch, or run 1 to 3 px apart, where two boxes meet: one shared line was meant
 //   clip     text cut off by overflow: hidden with no ellipsis (sideways scrollers are left alone)
 //   overlap  two pieces of text, or text and an image, cover each other
 //   target   a control under 24 px on a phone (WCAG 2.2 target size; inline links in prose exempt)
+//   pair     two pictures side by side (devices in one scene) that share neither top, centre nor bottom
+//   menu     on a phone: a nav row or tab list that wraps to a second row, or a sideways row of text items
+//            whose edge falls between items, so nothing shows there is more (cut the last item mid-word)
+//   drag     a sideways scroller that also scrolls up and down (overflow-x: auto turns overflow-y to auto;
+//            anything poking out gives it vertical drag on touch). Fix: overflow: auto hidden
+//   edge     text within 2 px of the border or fill edge of the box it sits in
+// Each kind comes from a fault the owner found by hand at 400% zoom (workspace CLAUDE.md section 10).
 // --shots writes a full-page PNG per page and width with every finding outlined in red, so a
 // reviewer can look instead of trusting the list. Exit 1 on any finding.
 // ponytail: centre checks a control's own drawn box. A label off centre inside a drawn parent (a pill
 // wrapping a whole menu) is missed; add a walk up to the nearest drawn ancestor if that bites.
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { playwright, engineName, target, finish } from './lib.mjs'
@@ -28,6 +36,7 @@ function audit({ tol, phone }) {
       const c = getComputedStyle(e), q = e.getBoundingClientRect()
       if (c.clip.startsWith('rect(0') || c.clipPath.startsWith('inset(50%') || (c.overflow !== 'visible' && (q.width <= 1 || q.height <= 1))) return false
     }
+    if (r.right <= 0 || r.left >= innerWidth || r.bottom + scrollY <= 0) return false // drawers and skip links parked off screen
     return el.checkVisibility ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : cs.visibility !== 'hidden' && +cs.opacity > 0
   }
   const sel = (el) => {
@@ -55,7 +64,7 @@ function audit({ tol, phone }) {
   // centre
   const controls = document.querySelectorAll('button, [role=button], [role=tab], a[class], summary, [class*=btn], [class*=pill], [class*=chip], [class*=badge], [class*=tag]')
   for (const el of controls) {
-    if (!vis(el) || el.closest('p, li > p')) continue
+    if (!vis(el) || el.closest('p, li > p') || el.closest('[data-optical]') || el.querySelector('[data-optical]')) continue
     const cs = getComputedStyle(el), box = el.getBoundingClientRect(), ink = textRect(el)
     if (!ink || box.height > 120) continue // a card, not a control
     // Off-centre only shows when the box is drawn: a border, a fill or a shadow.
@@ -67,9 +76,9 @@ function audit({ tol, phone }) {
     const flex = cs.display.includes('flex') || cs.display.includes('grid')
     const meantCentreX = (flex && ['center', 'space-around', 'space-evenly'].includes(cs.justifyContent)) || (!flex && cs.textAlign === 'center') || cs.placeItems?.startsWith('center') || (Math.abs(px(cs.paddingLeft) - px(cs.paddingRight)) < 0.5 && (cs.display.startsWith('inline') || box.width < 240) && el.tagName !== 'SUMMARY')
     const dx = (ink.l + ink.r) / 2 - (contentL + contentR) / 2, dy = (ink.t + ink.b) / 2 - (contentT + contentB) / 2
-    if (meantCentreX && ink.r - ink.l < contentR - contentL - 4 && Math.abs(dx) > tol) flag('centre', el, `content ${Math.abs(dx).toFixed(1)} px ${dx > 0 ? 'right' : 'left'} of centre`)
+    if (meantCentreX && ink.r - ink.l < contentR - contentL - 4 && Math.abs(dx) > tol) flag('centre', el, `content ${Math.abs(dx).toFixed(1)} px ${dx > 0 ? 'right' : 'left'} of centre by box; judge at 3x`)
     const meantCentreY = el.tagName === 'BUTTON' || (flex && ['center', 'baseline'].includes(cs.alignItems)) || cs.placeItems?.startsWith('center') || (Math.abs(px(cs.paddingTop) - px(cs.paddingBottom)) < 0.5 && box.height < 64)
-    if (meantCentreY && ink.b - ink.t < contentB - contentT - 4 && Math.abs(dy) > tol + 0.5) flag('centre', el, `content ${Math.abs(dy).toFixed(1)} px ${dy > 0 ? 'below' : 'above'} centre`)
+    if (meantCentreY && ink.b - ink.t < contentB - contentT - 4 && Math.abs(dy) > tol + 0.5) flag('centre', el, `content ${Math.abs(dy).toFixed(1)} px ${dy > 0 ? 'below' : 'above'} centre by box; judge at 3x`)
   }
 
   // double: border bands of different elements that abut along the same line
@@ -90,8 +99,12 @@ function audit({ tol, phone }) {
   for (let i = 0; i < bands.length; i++) for (let j = i + 1; j < bands.length; j++) {
     const p = bands[i], q = bands[j]
     if (p.h !== q.h || p.el === q.el) continue
-    const touch = Math.abs(p.z - q.a) <= 0.5 || Math.abs(q.z - p.a) <= 0.5
-    if (touch && Math.min(p.e, q.e) - Math.max(p.s, q.s) >= 16) flag('double', p.el, `${p.h ? 'horizontal' : 'vertical'} border sits against ${sel(q.el)}'s, drawing a ${(p.z - p.a + q.z - q.a).toFixed(0)} px line`)
+    // Touching, or so close that at 400% zoom the two rules read as one double line.
+    const gap = Math.max(q.a - p.z, p.a - q.z)
+    if (gap < -0.5 || gap > 3 || Math.min(p.e, q.e) - Math.max(p.s, q.s) < 16) continue
+    flag('double', p.el, gap <= 0.5
+      ? `${p.h ? 'horizontal' : 'vertical'} border sits against ${sel(q.el)}'s, drawing a ${(p.z - p.a + q.z - q.a).toFixed(0)} px line`
+      : `${p.h ? 'horizontal' : 'vertical'} border runs ${gap.toFixed(0)} px from ${sel(q.el)}'s, a double rule where one was meant`)
   }
 
   // clip
@@ -126,6 +139,82 @@ function audit({ tol, phone }) {
     const r = el.getBoundingClientRect()
     if (!inline && (r.width < 24 || r.height < 24)) flag('target', el, `tap target ${r.width.toFixed(0)}x${r.height.toFixed(0)} px, under 24`)
   }
+
+  // pair: pictures in one scene line up by top, centre or bottom. A gallery (more than three pictures
+  // under the shared parent) is left alone: masonry columns stagger on purpose.
+  // A canvas is usually an effect layer, and art inside a button is the button's chrome: both stay out.
+  const media = [...document.body.querySelectorAll('img, video, svg')].filter((el) => { const r = el.getBoundingClientRect(); return Math.max(r.width, r.height) > 80 && Math.min(r.width, r.height) > 40 && vis(el) && !el.parentElement.closest('svg, button, [role=button], [class*=btn], [class*=button]') }).slice(0, 300)
+  for (let i = 0; i < media.length; i++) for (let j = i + 1; j < media.length; j++) {
+    const a = media[i].getBoundingClientRect(), b = media[j].getBoundingClientRect()
+    const [l, r] = a.left <= b.left ? [a, b] : [b, a]
+    if (r.left < l.right - 2 || r.left - l.right > 160 || Math.min(a.bottom, b.bottom) <= Math.max(a.top, b.top)) continue
+    let shared = media[i].parentElement
+    while (shared && !shared.contains(media[j])) shared = shared.parentElement
+    if (!shared || shared === document.body || media.filter((m) => shared.contains(m)).length > 3) continue
+    const dt = Math.abs(a.top - b.top), db = Math.abs(a.bottom - b.bottom), dc = Math.abs((a.top + a.bottom - b.top - b.bottom) / 2)
+    if (Math.min(dt, db, dc) > 2) flag('pair', media[i], `sits beside ${sel(media[j])} with tops ${dt.toFixed(0)}, centres ${dc.toFixed(0)} and bottoms ${db.toFixed(0)} px apart; share a baseline or centre`)
+  }
+
+  const scrollsX = (el) => ['auto', 'scroll'].includes(getComputedStyle(el).overflowX) && el.scrollWidth > el.clientWidth + 1
+  const scrollers = [...document.body.querySelectorAll('*')].filter((el) => scrollsX(el) && vis(el))
+
+  // drag
+  for (const el of scrollers) {
+    const cs = getComputedStyle(el)
+    // A few px poking out is the fault; a code block or table that scrolls both ways on purpose overflows by far more.
+    // ponytail: 40 px cut-off, a real gesture test (CDP synthesizeScrollGesture) if it misjudges
+    const dy = el.scrollHeight - el.clientHeight
+    if (!['hidden', 'clip'].includes(cs.overflowY) && dy > 1 && dy <= 40 && !el.matches('pre, textarea')) flag('drag', el, `scrolls sideways and also ${dy} px up and down; set overflow: auto hidden`)
+  }
+
+  // menu
+  if (phone) {
+    for (const el of document.querySelectorAll('nav ul, nav ol, nav, [role=tablist], [role=menubar]')) {
+      const cs = getComputedStyle(el)
+      if (!vis(el) || el.closest('footer') || !cs.display.includes('flex') || cs.flexDirection.startsWith('column') || cs.flexWrap === 'nowrap') continue
+      const items = [...el.children].filter(vis).map((c) => c.getBoundingClientRect())
+      if (items.length < 3) continue
+      const rows = []
+      for (const q of items) if (!rows.some((t) => Math.abs(t - q.top) < q.height / 2)) rows.push(q.top)
+      if (rows.length > 1 && rows.length < items.length) flag('menu', el, `${items.length} items wrap onto ${rows.length} rows; keep one row, let it scroll and cut the last item mid-word`)
+    }
+    for (const el of scrollers) {
+      let kids = [...el.children].filter(vis)
+      if (kids.length === 1 && kids[0].scrollWidth > el.clientWidth) kids = [...kids[0].children].filter(vis)
+      // Menus, tabs and filter rows only: a gallery that snaps one picture per swipe ends between pictures by design.
+      // Text slides (one per scroller width) and code are not menus either.
+      if (kids.length < 2 || el.scrollLeft > 0 || el.closest('pre, code') || el.querySelector('img, video, picture, canvas') || kids.some((k) => k.getBoundingClientRect().width > 0.8 * el.clientWidth)) continue
+      const edge = el.getBoundingClientRect().left + el.clientLeft + el.clientWidth
+      if (!kids.some((k) => { const q = k.getBoundingClientRect(); return q.left < edge - 8 && q.right > edge + 8 })) flag('menu', el, 'its edge falls between items, so nothing shows there is more; cut the last visible item mid-word')
+    }
+  }
+
+  // edge: text against the border or fill edge of the nearest box that draws one
+  const bgOf = (e) => { for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c } return 'rgb(255, 255, 255)' }
+  for (const el of document.body.querySelectorAll('*')) {
+    const texts = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim())
+    if (!texts.length || !vis(el) || scrollers.some((s) => s.contains(el))) continue
+    let box = getComputedStyle(el).display === 'inline' ? el.parentElement : el, sides = null // an inline element's own border is an underline
+    for (; box && box !== document.body; box = box.parentElement) {
+      const c = getComputedStyle(box)
+      if (c.display === 'inline') continue // an underline or inline code fill hugs its text by design
+      const bd = ['Top', 'Right', 'Bottom', 'Left'].filter((d) => px(c[`border${d}Width`]) > 0 && !['none', 'hidden'].includes(c[`border${d}Style`]))
+      const fill = !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) && c.backgroundColor !== bgOf(box.parentElement)
+      if (bd.length || fill) { sides = fill ? ['Top', 'Right', 'Bottom', 'Left'] : bd; break }
+    }
+    if (!sides || box.getBoundingClientRect().width >= innerWidth - 1) continue // a full-bleed band's sides are the window's
+    const c = getComputedStyle(box), q = box.getBoundingClientRect()
+    const inner = { Top: q.top + px(c.borderTopWidth), Right: q.right - px(c.borderRightWidth), Bottom: q.bottom - px(c.borderBottomWidth), Left: q.left + px(c.borderLeftWidth) }
+    for (const n of texts) {
+      const g = document.createRange(); g.selectNodeContents(n)
+      for (const t of g.getClientRects()) {
+        const d = { Top: t.top - inner.Top, Right: inner.Right - t.right, Bottom: inner.Bottom - t.bottom, Left: t.left - inner.Left }
+        if (Object.values(d).some((v) => v < -1)) continue // text hanging outside the box (a label on a tick) is not butting it
+        const hit = sides.find((s) => d[s] < 2)
+        if (hit) { flag('edge', el, `text ${d[hit].toFixed(0)} px from the ${hit.toLowerCase()} edge of ${sel(box)}; give it room`); break }
+      }
+    }
+  }
   return out
 }
 
@@ -159,21 +248,17 @@ async function run({ base, pages, opts }) {
   return [...found.values()].map((f) => `${f.line}  [${f.w.join(', ')}]`)
 }
 
+// Every kind fires on fixtures/defects (one fault each, by id); fixtures/clean, the same constructs done
+// right, stays clean at all three widths. check.mjs runs this with the other scripts' checks.
+export const DEFECTS = [['centre', '#off'], ['centre', '#icon-off'], ['double', '#c1'], ['double', '#gap1'], ['clip', '#clip'], ['overlap', '#a'], ['target', '#tiny'], ['pair', '#phone'], ['menu', '#wrapnav'], ['menu', '#nocue'], ['drag', '#dragrow'], ['edge', '#butt']]
 if (process.argv.includes('--self-test')) {
-  // One page with one fault of each kind and one clean control, which must stay clean.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'align-')), assert = (await import('node:assert')).strict
-  fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta name=viewport content="width=device-width"><style>
-    body{margin:20px;font:16px/1.4 sans-serif} button{all:unset;box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;width:120px;height:44px;border:1px solid #000}
-    #off{padding-left:14px} .cell{border:1px solid #000;height:40px;width:200px} #clip{width:60px;overflow:hidden;white-space:nowrap}
-    #a,#b{position:relative;width:200px} #b{top:-30px} #tiny{display:inline-block;width:16px;height:16px;background:#000}
-  </style><button id=ok>Clean</button> <button id=off>Shifted</button><div style="height:20px"></div>
-  <div class=cell id=c1></div><div class=cell id=c2></div><div id=clip>A label far too long</div>
-  <p id=a>First line of text</p><p id=b>Second line of text</p><div><a id=tiny href=#></a></div>`)
-  const { base, pages, close } = await (async () => { process.argv = [process.argv[0], process.argv[1], dir]; return target('') })()
-  const lines = (await run({ base, pages, opts: { widths: '390' } })).join('\n'); close()
-  for (const [kind, id] of [['centre', '#off'], ['double', '#c1'], ['clip', '#clip'], ['overlap', '#a'], ['target', '#tiny']]) assert.match(lines, new RegExp(`${kind}.*${id}`), `missed ${kind} on ${id}:\n${lines}`)
-  assert.doesNotMatch(lines, /#ok/, `flagged the clean button:\n${lines}`)
-  fs.rmSync(dir, { recursive: true }); console.log('align.mjs self-test passed'); process.exit(0)
+  const assert = (await import('node:assert')).strict, fx = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures')
+  const lint = async (dir, widths) => { process.argv = [process.argv[0], process.argv[1], dir]; const t = await target(''); try { return (await run({ ...t, opts: { widths } })).join('\n') } finally { t.close() } }
+  const bad = await lint(path.join(fx, 'defects'), '390')
+  for (const [kind, id] of DEFECTS) assert.match(bad, new RegExp(`^${kind}\\b.*${id}\\b`, 'm'), `missed ${kind} on ${id}:\n${bad}`)
+  const good = await lint(path.join(fx, 'clean'), '390,768,1440')
+  assert.equal(good, '', `flagged the clean fixture:\n${good}`)
+  console.log(`align.mjs self-test passed: ${DEFECTS.length} faults found, clean fixture clean`); process.exit(0)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

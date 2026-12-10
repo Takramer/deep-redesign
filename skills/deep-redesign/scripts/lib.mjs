@@ -10,10 +10,28 @@ import http from 'node:http'
 
 // Playwright resolves from the folder you run in (your site's node_modules), then from this scripts folder (npm install here).
 export async function playwright() {
-  try { return createRequire(path.join(process.cwd(), 'x.js'))('playwright') } catch {}
-  try { return await import('playwright') } catch {}
+  let pw
+  try { pw = createRequire(path.join(process.cwd(), 'x.js'))('playwright') } catch {}
+  if (!pw) try { pw = await import('playwright') } catch {}
+  if (pw) return noVideo(pw)
   console.error(`Playwright not found. Run once: npm install --prefix ${path.dirname(new URL(import.meta.url).pathname)} && npx --prefix ${path.dirname(new URL(import.meta.url).pathname)} playwright install`)
   process.exit(2)
+}
+
+// Checks measure layout, never video bytes. Block video in every context so a run does not spend the
+// site's bandwidth (Grace One on Framer Basic, Nov 2026: our own headless runs were 82% of its traffic).
+// QA_MEDIA=1 lets video load.
+function noVideo(pw) {
+  if (process.env.QA_MEDIA === '1') return pw
+  for (const name of ['chromium', 'firefox', 'webkit']) {
+    const e = pw[name], launch = e.launch.bind(e)
+    e.launch = async (o) => {
+      const b = await launch(o), newContext = b.newContext.bind(b)
+      b.newContext = async (c) => { const x = await newContext(c); await x.route(/\.(mp4|webm|mov|m4v)(\?|$)/i, (r) => r.abort()); return x }
+      return b
+    }
+  }
+  return pw
 }
 
 export const engineName = () => process.env.BROWSER || 'chromium'
@@ -22,11 +40,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 
 // Map a clean URL to a file the way static hosts do: /a -> a.html or a/index.html.
 export function fileFor(dir, urlPath) {
+  dir = path.resolve(dir) // live-parity passes the folder as typed, often relative
   let u = decodeURIComponent(urlPath.split('?')[0].split('#')[0])
   const tries = [u, u + '.html', path.join(u, 'index.html')]
   for (const t of tries) {
     const f = path.join(dir, t)
-    if (f.startsWith(path.resolve(dir)) && fs.existsSync(f) && fs.statSync(f).isFile()) return f
+    if (f.startsWith(path.resolve(dir) + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile()) return f
   }
   return null
 }
@@ -97,5 +116,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const assert = (await import('node:assert')).strict
   assert.equal(ms('300ms'), 300); assert.equal(ms('.3s'), 300); assert.equal(ms('0.35s'), 350); assert.equal(ms(200), 200)
   assert.throws(() => ms('fast'))
+  // The path guard: a sibling folder that shares the name's prefix stays out.
+  const d = fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'lib-')), out = d + '2'
+  fs.mkdirSync(out); fs.writeFileSync(path.join(d, 'a.html'), ''); fs.writeFileSync(path.join(out, 'secret.txt'), '')
+  assert.ok(fileFor(d, '/a')); assert.ok(fileFor(path.relative(process.cwd(), d), '/a'), 'relative folder'); assert.equal(fileFor(d, `/../${path.basename(out)}/secret.txt`), null)
+  fs.rmSync(d, { recursive: true }); fs.rmSync(out, { recursive: true })
   console.log('lib.mjs self-check passed')
 }
