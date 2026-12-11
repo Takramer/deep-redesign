@@ -45,6 +45,7 @@ Answer engines quote text they can read. Make the important facts plain text in 
 ## 5. Performance
 
 - Measure on a throttled phone profile, several runs, and report the median.
+- Report **perceived latency** beside the lab numbers: time to the first visible response for each main action (press state, skeleton, first content). Aim for acknowledgement under 100 ms and a response inside the Doherty threshold (about 400 ms); stream content top first (**progressive rendering**).
 - Budgets from the gates: largest paint, layout shift, interaction delay, script weight.
 - Serve images at the size they are shown, in a modern format, with `width` and `height` set so nothing jumps.
 - Load each interactive moment's code only when its element nears view or on first touch.

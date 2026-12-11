@@ -27,6 +27,8 @@ Test the hardest idea on the candidate platform before committing (the feasibili
 
 One round is one set of plan items, built, checked and reported together.
 
+Build every state the synthesis named, not only the happy path: empty, loading (a skeleton shaped like the content, so nothing shifts), error (in place, keeping what the reader typed), success, and the longest real content. Interactions get the feel details by name: **pointer cancellation** (act on release), **touch tolerance**, **press feedback**, **interruptible** motion, **scroll restoration** on Back. [vocabulary.md](vocabulary.md) has each one in a line.
+
 1. Each item, or each A/B option, on its own branch (`review-a-home`, `review-b-home`). Separate worktrees if several agents build at once; never two writers on the same files.
 2. Run every gate in `scripts/` against a local preview of that branch, in chromium, webkit and firefox.
 3. Push branches only, never the production branch, so the host builds a preview URL per branch.

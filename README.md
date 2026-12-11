@@ -65,6 +65,10 @@ Those agents read the site after every round, only through the reader script and
 
 A page can pass every script and still look unfinished: gaps that change from section to section, too many type sizes, a footer that differs on every page, a tablet layout that is the phone layout stretched, or the stock look of generated sites. `references/taste-rubric.md` turns those judgments into 35 rules, each with a way to check it and a failing and passing example. The `taste-reviewer` agent screenshots every page at 390, 768 and 1440 px, compares the pages with each other, and returns PASS or a ranked list of defects with width, selector, numbers and rule ID. A project's own written design rules win over the rubric.
 
+## A shared vocabulary
+
+`references/vocabulary.md` names about 230 things a senior design engineer looks for, each in one plain line with the rule it implies: layout and type (optical alignment, glyph overshoot, concentric radii), states and feel (hover intent, pointer cancellation, interruptible motion, scroll restoration), reliability (idempotency, race conditions, state machines), cognition and navigation (information scent, Fitts's law, change blindness), and a few borrowed from games and formal methods (coyote time, hitstop, liveness, deadlock freedom, vacuously true). Specs, gates, taste reviews and defect reports use the terms, so a finding says which fix to reach for.
+
 ## The scripts
 
 Ten Node scripts built on Playwright, plus a shared helper. Each takes a URL (local preview, branch preview or live site) or a build folder, which it serves itself. Pages come from the arguments or from `sitemap.xml`. Each prints one line per failure and exits 1 on any failure, so it can gate a merge. `BROWSER=webkit` or `firefox` switches engines.
@@ -103,7 +107,7 @@ skills/humanizer/       copy-editing skill (bundled, MIT, see credits)
 skills/deep-redesign/
   SKILL.md              the method, the operating rules, the round loop
   references/           one guide per phase, personas by site type, field notes,
-                        running it with agents, the taste rubric
+                        running it with agents, the taste rubric, the vocabulary
   templates/            brief, research file, implications, ledger, motion spec,
                         test kit, reader profile, reader agent, round report, progress entry
   scripts/              the ten checks, lib.mjs, package.json for Playwright
