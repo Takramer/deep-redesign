@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- One fault per check, each on an element with an id. check.mjs asserts every one is flagged. -->
+<meta charset=utf-8><meta name=viewport content="width=device-width"><title>Defects</title>
+<style>
+  body{margin:10px;font:16px/1.4 sans-serif}
+  button{all:unset;box-sizing:border-box;display:inline-flex;gap:8px;justify-content:center;align-items:center;width:120px;height:44px;border:1px solid #000}
+  #off,#icon-off{padding-left:14px}
+  .cell{border:1px solid #000;height:40px;width:200px}
+  #gap2{margin-top:2px}
+  #clip{width:60px;overflow:hidden;white-space:nowrap}
+  #a,#b{position:relative;width:200px} #b{top:-30px}
+  #tiny{display:inline-block;width:16px;height:16px;background:#000}
+  .scene{display:flex;align-items:flex-start;gap:12px} #phone{margin-top:4px}
+  #wrapnav ul{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0;margin:0;width:260px}
+  .row{display:flex;width:260px;gap:0} .row span{flex:none;padding:12px 0}
+  #nocue{overflow:auto hidden} #nocue span{width:130px}
+  #dragrow{overflow-x:auto} #dragrow span{width:110px;position:relative} #dragrow span:first-child{top:6px}
+  #butt{border:1px solid #000;padding:0;width:200px}
+  #wide{width:500px;height:10px}
+  .holdbad{width:100px}
+</style>
+<button id=off>Shifted</button>
+<button id=icon-off><svg width=16 height=16 viewBox="0 0 16 16"><circle cx=8 cy=8 r=7 /></svg>Icon</button>
+<div style="height:12px"></div><div class=cell id=c1></div><div class=cell id=c2></div>
+<div class=cell id=gap1 style="margin-top:12px"></div><div class=cell id=gap2></div>
+<div id=clip>A label far too long</div>
+<p id=a>First line of text</p><p id=b>Second line of text</p>
+<div><a id=tiny href=#></a></div>
+<figure class=scene><img id=laptop width=160 height=120 alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img id=phone width=60 height=100 alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></figure>
+<nav id=wrapnav aria-label="Wrapping menu"><ul><li>Projects</li><li>One-offs</li><li>Logos</li><li>About</li><li>Contact</li></ul></nav>
+<div class=row id=nocue><span>One</span><span>Two</span><span>Three</span><span>Four</span></div>
+<div class=row id=dragrow><span>Alpha</span><span>Beta</span><span>Gamma</span><span>Delta</span></div>
+<div id=butt>Butted text</div>
+<div id=wide></div>
+<p class=holdbad>A line far too long to hold</p>

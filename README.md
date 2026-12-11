@@ -72,7 +72,7 @@ Ten Node scripts built on Playwright, plus a shared helper. Each takes a URL (lo
 | Script | What it checks |
 |---|---|
 | `widths.mjs` | No sideways scroll at 11 widths from 320 to 1920, scrolled top to bottom with real scrollbars |
-| `align.mjs` | Off-centre icons and labels, doubled borders, clipped or overlapping text, tap targets under 24 px, at 390, 768 and 1440 |
+| `align.mjs` | Off-centre icons and labels, doubled borders, clipped or overlapping text, small tap targets, device pairs off a shared baseline, wrapping phone menus, sideways rows that drag up and down, text against a border, at 390, 768 and 1440 |
 | `fallbacks.mjs` | Script off, reduced motion, 400% zoom; no image left hidden by a reveal that waits for script |
 | `keyboard.mjs` | A Tab path through every page: names, visible focus, nothing off screen, no trap |
 | `reader.mjs` | The tool simulated readers use: text, accessibility tree, headings, links, tab path, reflow, screenshots |
@@ -91,7 +91,7 @@ node ~/.claude/skills/deep-redesign/scripts/crawler-view.mjs https://example.com
 BROWSER=webkit node ~/.claude/skills/deep-redesign/scripts/fallbacks.mjs http://localhost:4321 / /about
 ```
 
-Self-checks: `node lib.mjs`, `node motion-trace.mjs --self-check`, `node align.mjs --self-test`.
+Prove the checks still work: `node scripts/check.mjs` (each self-check, plus `align.mjs` and `widths.mjs` on a fixture with one known fault per rule and on a clean one).
 
 ## What ships in the bundle
 

@@ -36,7 +36,9 @@ for (const w of WIDTHS) {
         const cs = getComputedStyle(el)
         if (cs.display === 'inline') return el.getClientRects().length
         const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2
-        return Math.round(el.getBoundingClientRect().height / lh)
+        // Content box only: padding and border on a one-line button are not a second line.
+        const pad = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((s, k) => s + (parseFloat(cs[k]) || 0), 0)
+        return Math.round((el.getBoundingClientRect().height - pad) / lh)
       }
       const broke = hold.flatMap((s) => [...document.querySelectorAll(s)].filter((el) => el.getClientRects().length && lines(el) > 1).map(() => `"${s}" wraps`))
       return { over, broke }
