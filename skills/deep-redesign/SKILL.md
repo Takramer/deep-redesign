@@ -20,6 +20,8 @@ The method has six phases. Each phase ends with a file on disk, so a fresh sessi
 
 Field notes (traps that recur, and the rule each leaves behind): [references/07-field-notes.md](references/07-field-notes.md). How to run this with agents without burning money or context: [references/08-running-it.md](references/08-running-it.md).
 
+The words to name what you see, from optical alignment to hover intent to liveness: [references/vocabulary.md](references/vocabulary.md). Specs, gates, defect reports and taste reviews use them, so a fault points at its fix.
+
 Who the site is for decides everything else, so readers are researched, not assumed: [references/personas.md](references/personas.md) explains how the `persona-researcher` agent picks five personas for the kind of site (recruiters for a portfolio, buyers and evaluators for SaaS, shoppers for a store) and turns each into its own simulated-reader agent.
 
 Read a reference when you enter its phase, not all at once.
@@ -37,6 +39,7 @@ These hold in every phase. They come from mistakes that actually happened.
 7. **Probes go in the project, never in the skill.** A one-off script to measure something goes in the project's `.scratch/` or `/tmp`. Sessions once left 64 probes and a megabyte of stills in this skill's `scripts/` folder. If a probe catches a fault a second time, make it a rule in `align.mjs` with a fixture case instead.
 8. **The builder is not the judge.** Automated checks prove layout and fallbacks. The `taste-reviewer` agent, run fresh with no builder notes, judges rhythm, hierarchy and consistency against the taste rubric. Simulated readers find friction. Only real readers prove the site works. Say which kind of proof you have, in those words.
 9. **Live is the truth.** The deployed site, not the local build, is what readers get. CDNs rewrite pages, caches hold old share cards, env vars differ. Check the live site after every deploy.
+10. **Name it, then measure it.** "The menu is janky" is not a finding; "no hover intent: the submenu closes when the pointer crosses the 8 px gap at 1440" is. Use the term from the vocabulary, the width, the selector and the number, and give the owner the plain meaning the first time.
 
 ## The loop inside each round
 

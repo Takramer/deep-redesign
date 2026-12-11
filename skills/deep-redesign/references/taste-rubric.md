@@ -12,6 +12,7 @@ The rules are drawn from real review corrections on built sites. Each one says h
 - **A project's own rules win.** If the site has a design file, tokens, a gates file or written brand rules, those replace the default numbers here (base unit, max width, radii, accent count). A rule the project breaks on purpose and in writing is not a defect. A rule it breaks by accident is.
 - Severity: **block** = a reader sees it without looking for it, or it makes the page read as unfinished or generated; do not ship. **fix** = a careful reader sees it; fix before sign-off. **note** = a judgment call; report it and let the owner decide.
 - Where a check says *judgment*, answer the anchor question in one sentence with evidence (a screenshot crop, a count). "Feels off" is not a finding.
+- Name the fault with its term from [vocabulary.md](vocabulary.md) when one fits (optical alignment, visual rhythm, concentric radii, figure-ground, glyph overshoot, change blindness). The term tells the builder which fix to reach for.
 
 ## Optical alignment
 

@@ -24,6 +24,10 @@ Each page leads with at most one moment. Everything else moves at the one durati
 
 Give each moment an ID and a row in the motion spec (`templates/motion-spec.json`): trigger, duration, travel, curve, reduced form. The spec is data, so the site and the tests can both read it. Without it, timings drift one edit at a time.
 
+The written spec also answers, per moment: is it **interruptible** (a new input reverses it mid-flight), does it keep **velocity continuity** when a gesture hands over to it, what is its **impact frame** (the one still that shows the moment; no impact frame often means no motion), and what does **reduced motion** turn it into. Hover menus get **hover intent** and a short **coyote time** before closing. Write these words, not "smooth" or "snappy" ([vocabulary.md](vocabulary.md)).
+
+**States are part of the design.** For every view that loads, saves or fails, list its states (empty, loading, error, success, long content) as a small state machine. Two rules hold for every one: **liveness** (every wait ends in content or an error, with a timeout) and **deadlock freedom** (every state has a visible way out: Escape, Back, a next step).
+
 ## 4. The plan
 
 Write `next-steps.md` as tracks with IDs, so reports and commits can cite them:
