@@ -18,6 +18,7 @@
   #butt{border:1px solid #000;padding:0;width:200px}
   #wide{width:500px;height:10px}
   .holdbad{width:100px}
+  .ov{margin:0} .ov a{position:relative} .ov a::after{content:"";position:absolute;inset:50% 0 auto;height:44px;transform:translateY(-50%)} .ovlinks a{display:inline-flex;align-items:center;min-height:44px}
 </style>
 <button id=off>Shifted</button>
 <button id=icon-off><svg width=16 height=16 viewBox="0 0 16 16"><circle cx=8 cy=8 r=7 /></svg>Icon</button>
@@ -33,3 +34,4 @@
 <div id=butt>Butted text</div>
 <div id=wide></div>
 <p class=holdbad>A line far too long to hold</p>
+<p class=ov><a id=ovname href=#>Name</a>, a role</p><nav class=ovlinks><a id=ovlink href=#>Link</a></nav>

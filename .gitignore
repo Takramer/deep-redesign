@@ -5,3 +5,5 @@ node_modules/
 package-lock.json
 # one-off probes belong in the project's .scratch/, not here
 skills/deep-redesign/scripts/_*
+# scratch notes for work on this repo stay local
+.scratch/
