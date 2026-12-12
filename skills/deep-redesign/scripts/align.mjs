@@ -8,7 +8,8 @@
 //   double   two borders touch, or run 1 to 3 px apart, where two boxes meet: one shared line was meant
 //   clip     text cut off by overflow: hidden with no ellipsis (sideways scrollers are left alone)
 //   overlap  two pieces of text, or text and an image, cover each other
-//   target   a control under 24 px on a phone (WCAG 2.2 target size; inline links in prose exempt)
+//   target   a control under 24 px on a phone, or one whose 24 px press area another control's covers
+//            (WCAG 2.2 target size; inline links in prose exempt)
 //   pair     two pictures side by side (devices in one scene) that share neither top, centre nor bottom
 //   menu     on a phone: a nav row or tab list that wraps to a second row, or a sideways row of text items
 //            whose edge falls between items, so nothing shows there is more (cut the last item mid-word)
@@ -133,12 +134,26 @@ function audit({ tol, phone }) {
   }
 
   // target
-  if (phone) for (const el of document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab]')) {
+  const CONTROLS = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab]', tappable = []
+  if (phone) for (const el of document.querySelectorAll(CONTROLS)) {
     if (!vis(el)) continue
     const p = el.parentElement, inline = el.tagName === 'A' && p && [...p.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
     const r = el.getBoundingClientRect()
     if (!inline && (r.width < 24 || r.height < 24)) flag('target', el, `tap target ${r.width.toFixed(0)}x${r.height.toFixed(0)} px, under 24`)
+    else if (!inline) tappable.push(el)
   }
+  // A big enough box can still lose its edge to a neighbour's press area (an ::after stretched to 44 px):
+  // probe 11.5 px out from the centre each way; a hit on another control means the two targets overlap.
+  for (const el of tappable) {
+    scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight / 2) // the window only: a sideways row keeps its scroll for the menu check
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2
+    if (cx < 12 || cx > innerWidth - 12) continue // parked inside a sideways row, off screen
+    for (const [dx, dy, side] of [[0, -11.5, 'top'], [0, 11.5, 'bottom'], [-11.5, 0, 'left'], [11.5, 0, 'right']]) {
+      const h = document.elementFromPoint(cx + dx, cy + dy), o = h && h.closest(CONTROLS)
+      if (o && o !== el && !o.contains(el) && !el.contains(o)) { flag('target', el, `press area covered at the ${side} by ${sel(o)}; the two targets overlap`); break }
+    }
+  }
+  if (tappable.length) scrollTo(0, 0)
 
   // pair: pictures in one scene line up by top, centre or bottom. A gallery (more than three pictures
   // under the shared parent) is left alone: masonry columns stagger on purpose.
@@ -250,7 +265,7 @@ async function run({ base, pages, opts }) {
 
 // Every kind fires on fixtures/defects (one fault each, by id); fixtures/clean, the same constructs done
 // right, stays clean at all three widths. check.mjs runs this with the other scripts' checks.
-export const DEFECTS = [['centre', '#off'], ['centre', '#icon-off'], ['double', '#c1'], ['double', '#gap1'], ['clip', '#clip'], ['overlap', '#a'], ['target', '#tiny'], ['pair', '#phone'], ['menu', '#wrapnav'], ['menu', '#nocue'], ['drag', '#dragrow'], ['edge', '#butt']]
+export const DEFECTS = [['centre', '#off'], ['centre', '#icon-off'], ['double', '#c1'], ['double', '#gap1'], ['clip', '#clip'], ['overlap', '#a'], ['target', '#tiny'], ['target', '#ovlink'], ['pair', '#phone'], ['menu', '#wrapnav'], ['menu', '#nocue'], ['drag', '#dragrow'], ['edge', '#butt']]
 if (process.argv.includes('--self-test')) {
   const assert = (await import('node:assert')).strict, fx = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures')
   const lint = async (dir, widths) => { process.argv = [process.argv[0], process.argv[1], dir]; const t = await target(''); try { return (await run({ ...t, opts: { widths } })).join('\n') } finally { t.close() } }
