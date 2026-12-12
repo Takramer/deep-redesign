@@ -13,9 +13,9 @@
 //   menu     on a phone: a nav row or tab list that wraps to a second row, or a sideways row of text items
 //            whose edge falls between items, so nothing shows there is more (cut the last item mid-word)
 //   drag     a sideways scroller that also scrolls up and down (overflow-x: auto turns overflow-y to auto;
-//            anything poking out gives it vertical drag on touch). Fix: overflow: auto hidden
+//            anything poking out gives it vertical drag on touch). Fix: overflow: auto hidden, never touch-action: pan-x
 //   edge     text within 2 px of the border or fill edge of the box it sits in
-// Each kind comes from a fault the owner found by hand at 400% zoom (workspace CLAUDE.md section 10).
+// Each kind comes from a fault the owner found by hand at 400% zoom.
 // --shots writes a full-page PNG per page and width with every finding outlined in red, so a
 // reviewer can look instead of trusting the list. Exit 1 on any finding.
 // ponytail: centre checks a control's own drawn box. A label off centre inside a drawn parent (a pill
@@ -164,7 +164,7 @@ function audit({ tol, phone }) {
     // A few px poking out is the fault; a code block or table that scrolls both ways on purpose overflows by far more.
     // ponytail: 40 px cut-off, a real gesture test (CDP synthesizeScrollGesture) if it misjudges
     const dy = el.scrollHeight - el.clientHeight
-    if (!['hidden', 'clip'].includes(cs.overflowY) && dy > 1 && dy <= 40 && !el.matches('pre, textarea')) flag('drag', el, `scrolls sideways and also ${dy} px up and down; set overflow: auto hidden`)
+    if (!['hidden', 'clip'].includes(cs.overflowY) && dy > 1 && dy <= 40 && !el.matches('pre, textarea')) flag('drag', el, `scrolls sideways and also ${dy} px up and down; set overflow: auto hidden, not touch-action: pan-x`)
   }
 
   // menu
