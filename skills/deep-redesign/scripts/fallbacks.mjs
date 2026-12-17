@@ -5,6 +5,8 @@
 // 2. Reduced motion, at 1440 and 390: the same, and nothing still animating 2 s after load.
 // 3. 400% zoom: a 1280 by 800 window at 400% is a 320 by 200 view. No sideways scroll, and no fixed or
 //    sticky bar taking more than half the height.
+// 4. WCAG 3 draft, advisory (never fails): with motion allowed, anything still animating after 5 s
+//    ("No visual motion" lasting longer than 5 seconds). Give it a pause control or let it stop.
 import { playwright, engineName, target, finish } from './lib.mjs'
 
 const { base, pages, close } = await target('usage: node fallbacks.mjs <url|build-dir> [paths...]')
@@ -73,6 +75,16 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     }).filter((x) => x.h > 100))
     if (r.over > 0) fails.push(`400% ${u}: scrolls sideways by ${r.over} px`)
     for (const x of bars) fails.push(`400% ${u}: a fixed ${x.n} takes ${x.h} of 200 px`)
+  }
+  await c.close()
+}
+{ // WCAG 3 draft, advisory: motion still running after 5 s with motion allowed
+  const c = await ctx(1440, 900), p = await c.newPage()
+  for (const u of pages) {
+    if (!(await go(p, u))) continue
+    await p.waitForTimeout(5500)
+    const m = await p.evaluate(moving)
+    if (m.length) console.log(`advisory ${u}: WCAG 3 draft, advisory: No visual motion: still moving after 5 s: ${[...new Set(m)].slice(0, 3).join('; ')}; add a pause control or let it stop`)
   }
   await c.close()
 }

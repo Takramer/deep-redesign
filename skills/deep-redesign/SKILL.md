@@ -20,6 +20,8 @@ The method has six phases. Each phase ends with a file on disk, so a fresh sessi
 
 Field notes (traps that recur, and the rule each leaves behind): [references/07-field-notes.md](references/07-field-notes.md). How to run this with agents without burning money or context: [references/08-running-it.md](references/08-running-it.md).
 
+Contrast and readability, APCA first with WCAG 2.2 AA as the floor: [references/contrast.md](references/contrast.md). The craft pass (how each fix is checked, polish, layout shift, keyboard only, slop, scales, simplicity, small interactions): [references/craft-pass.md](references/craft-pass.md).
+
 The words to name what you see, from optical alignment to hover intent to liveness: [references/vocabulary.md](references/vocabulary.md). Specs, gates, defect reports and taste reviews use them, so a fault points at its fix.
 
 Who the site is for decides everything else, so readers are researched, not assumed: [references/personas.md](references/personas.md) explains how the `persona-researcher` agent picks five personas for the kind of site (recruiters for a portfolio, buyers and evaluators for SaaS, shoppers for a store) and turns each into its own simulated-reader agent.
@@ -33,7 +35,7 @@ These hold in every phase. They come from mistakes that actually happened.
 1. **Ask everything up front, then run long.** One question round at intake, written to `answers.md`. After that, do not stop to ask; build options instead and let the owner pick at the end of the round.
 2. **The owner picks from what they can see.** A film, a still, a live preview. Never from a description. Build A and B on review branches when a choice is open.
 3. **Every claim has a source or a label.** Facts carry a source and a date. Guesses carry the word "inference". Numbers on the site come from one ledger (`ledger.md`), checked against the real artifact. A precision brand that ships a wrong number has no defense.
-4. **Measure, don't assert.** "Faster" means a number before and after, on a throttled phone. "Accessible" means it passed script off, reduced motion, 400% zoom and a keyboard path, in three engines.
+4. **Measure, don't assert.** "Faster" means a number before and after, on a throttled phone. "Accessible" means it passed script off, reduced motion, 400% zoom, a keyboard path and every contrast pair (APCA level and WCAG 2.2 AA), in three engines.
 5. **Rules the owner sets are permanent until the owner lifts them.** Record each with its date in `answers.md` under "Never again". Never re-add a rejected feature because a new source likes it.
 6. **The lazy ladder.** Before building anything: does it need to exist, does the codebase already have it, does the platform do it (CSS over JS), can it be one line. Only then write code. Climb the technique ladder only when the rung below fails: CSS, then a little script, then one small library, then the GPU.
 7. **Probes go in the project, never in the skill.** A one-off script to measure something goes in the project's `.scratch/` or `/tmp`. Sessions once left 64 probes and a megabyte of stills in this skill's `scripts/` folder. If a probe catches a fault a second time, make it a rule in `align.mjs` with a fixture case instead.
@@ -46,9 +48,12 @@ These hold in every phase. They come from mistakes that actually happened.
 ```
 read the handoff page and the last progress entry
   -> pick the items for this round from the plan (by ID)
+  -> write how each fix will be checked: which check, which screen, which width
   -> build each on its own review branch (A/B where a choice is open)
-  -> run the gates (scripts/) in chromium, webkit, firefox
-  -> run the taste-reviewer agent on the pages touched; fix every block and fix item
+  -> run the gates (scripts/) in chromium, webkit, firefox, contrast and layout shift included
+  -> polish pass at 390, 768 and 1440, touch and slow connection; before and after shot per fix
+  -> run the taste-reviewer agent on the pages touched (slop and small interactions included); fix every block and fix item
+  -> ask whether it could be simpler; remove what does not earn its place
   -> push branches for previews; record films or stills
   -> one report: what landed, links, check output, questions with their choices
   -> owner picks -> merge -> deploy -> check live parity
@@ -64,8 +69,10 @@ Each script takes a target first: a URL (local preview, branch preview, live sit
 | `scripts/widths.mjs` | No sideways scroll at 11 widths from 320 to 1920, scrolled top to bottom with real scrollbars; optional selectors that must hold one line; first-screen stills |
 | `scripts/taste.mjs` | Inventory, not a gate: section structure and edges, gaps, type combinations, line length, radii, shadows, borders, colour share, button styles, header and first-screen sizes, stock copy, and a cross-page table marking values that drift. Feeds the taste rubric; exits 0, or 2 when a page does not load |
 | `scripts/align.mjs` | The faults an owner finds at 400% zoom, at 390, 768 and 1440: an icon or label (or icon + label as one group) off the centre of its control, two borders where boxes meet, clipped or overlapping text, tap targets under 24 px, pictures side by side that share no baseline or centre, phone menus that wrap or end cleanly between items, sideways rows that also drag up and down, text against a border. `--shots` outlines each finding in red. `centre` is box maths: mark a deliberate optical nudge with `data-optical="what it corrects"` |
-| `scripts/fallbacks.mjs` | Script off, reduced motion (nothing still moving after 2 s), 400% zoom (a 320 by 200 view); no image left hidden by a reveal that waits for script |
-| `scripts/keyboard.mjs` | Tab through each page: every stop has a name, a visible focus ring and is on screen; no focus trap |
+| `scripts/fallbacks.mjs` | Script off, reduced motion (nothing still moving after 2 s), 400% zoom (a 320 by 200 view); no image left hidden by a reveal that waits for script; advisory line for motion still running after 5 s |
+| `scripts/keyboard.mjs` | Tab through each page: every stop has a name, a visible focus ring and is on screen; no focus trap; nothing skipped, no positive `tabindex`, no div posing as a button; focus not lost when a menu or dialog opens and closes |
+| `scripts/contrast.mjs` | Every text, icon, ring and border pair, light and dark, rest, focus, hover and active: APCA level and WCAG 2.2 AA in one line each, with a fix in the project's tokens; WCAG 2.2 1.4.1 and 1.4.12; WCAG 3 draft advisory lines ([references/contrast.md](references/contrast.md)) |
+| `scripts/layout-shift.mjs` | Layout shift on slow 4G with the cache off, then after clicks and typing, with what moved and by how much |
 | `scripts/reader.mjs` | The tool simulated readers use: visible text, accessibility tree, headings and landmarks, links, tab path, reflow at a width, screenshots |
 | `scripts/crawler-view.mjs` | Fetch each page as search (Google, Bing), share-card (LinkedIn, X, Facebook), answer-engine (OpenAI search, Claude search, Perplexity) and training crawlers: status, title, description, canonical, one h1, share-card tags, JSON-LD types, main text without script, CDN email rewrites, robots.txt per crawler. Blocking a training crawler is a note; blocking any other kind fails |
 | `scripts/live-parity.mjs` | Compare a local build with the live site page by page; report what differs and name known CDN rewrites (email obfuscation, injected beacons) |
@@ -90,7 +97,7 @@ One install brings what the method leans on:
 |---|---|---|
 | `humanizer` skill | The copy pass in phase 3 and every report: strips generated patterns, matches the owner's voice from a sample of their writing | `skills/humanizer` (MIT, by Siqi Chen) |
 | Playwright MCP server | Hands-on browsing while building and reviewing: screenshots at real viewports, page state, clicking through a flow | `.mcp.json` in the plugin, runs `npx @playwright/mcp` |
-| Playwright library | The ten scripts | `scripts/package.json` |
+| Playwright library | The twelve scripts | `scripts/package.json` |
 
 Design skills for taste, motion, interface polish and critique help in phases 3 to 5 but aren't bundled. The README's "Skills that help" table lists the ones used before, with install commands. Use any that are installed; ask the owner before installing new ones.
 

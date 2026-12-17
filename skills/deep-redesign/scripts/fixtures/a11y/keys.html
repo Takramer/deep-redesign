@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Faults for keyboard.mjs: a skipped link, positive tabindex, two fake buttons, a disclosure that loses
+     focus, and a dialog that lets focus out, ignores Escape's return and leaves focus on the page. -->
+<meta charset=utf-8><meta name=viewport content="width=device-width"><title>Keys fixture</title>
+<style>body{margin:0;padding:16px 24px;font:16px/1.5 sans-serif} :focus-visible{outline:3px solid #111;outline-offset:2px} button,a{display:inline-block;min-height:44px;padding:8px} #fake{cursor:pointer;padding:8px;display:inline-block} dialog{border:2px solid #111}</style>
+<a id=first href=#a>First</a>
+<a id=skip href=#b tabindex=-1>Skipped link</a>
+<a id=jump href=#c tabindex=3>Jumps the queue</a>
+<span id=fake>Fake button</span>
+<div id=rolebtn role=button tabindex=0>Role button</div>
+<button id=vanish aria-expanded=false aria-controls=vp>Vanishing toggle</button><div id=vp hidden>Panel</div>
+<button id=open aria-haspopup=dialog>Open dialog</button>
+<dialog id=dlg><p>Dialog</p><button id=close>Close</button></dialog>
+<a id=last href=#d>Last</a>
+<script>
+  document.getElementById('fake').addEventListener('click', () => {})
+  const v = document.getElementById('vanish'); v.addEventListener('click', () => { v.hidden = true; document.getElementById('vp').hidden = false })
+  const d = document.getElementById('dlg'); document.getElementById('open').addEventListener('click', () => { d.show() }) // show(), not showModal(): no trap, no return
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { d.close(); document.activeElement.blur() } })
+</script>

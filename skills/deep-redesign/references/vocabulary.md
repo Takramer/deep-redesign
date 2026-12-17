@@ -83,7 +83,7 @@ These come from other fields but name real interface problems.
 - **Neutral ramp** — a stepped set of greys from page to ink.
 - **Tinted neutrals** — greys with a trace of the brand hue so they sit with it.
 - **Accent colour / 60-30-10 rule** — roughly 60% dominant, 30% secondary, 10% accent. The accent marks; it does not wash.
-- **Contrast ratio (WCAG AA)** — 4.5:1 for body text, 3:1 for large text and UI parts.
+- **Contrast (APCA Lc and WCAG ratio)** — APCA Lc weighs size, weight and polarity: Lc 75 for body text, 60 for other text, 45 for large text (36 px, or 24 px bold), 30 for icons and rings. WCAG 2.2 AA is the floor: 4.5:1 for text, 3:1 for large text and UI parts. See contrast.md.
 - **OKLCH / perceptual uniformity** — a colour space where equal steps look equal. Build ramps in it.
 - **Dark mode elevation** — in dark mode, higher surfaces get lighter, not shadowed.
 - **Colour-blind safe palettes** — states and series stay apart for deuteranopia, protanopia and tritanopia.
@@ -119,7 +119,7 @@ These come from other fields but name real interface problems.
 - **Overflow / long-content states** — the longest name, the 300-character title, the 10,000-row table. Test with real extremes.
 - **Button hierarchy** — one primary action per view; secondary and tertiary step down.
 - **Touch targets (44 pt)** — 44 × 44 pt (Apple) or 48 dp (Android); WCAG 2.2 floor is 24 × 24 CSS px.
-- **Focus rings** — visible, high-contrast, on `:focus-visible`; never removed without a replacement.
+- **Focus rings** — visible on `:focus-visible`, at least Lc 30 and 3:1 against what is behind them; never removed without a replacement.
 - **Inline validation** — check a field when the reader leaves it, not on every keystroke; never before they've typed.
 - **Input masks** — format as the reader types (card numbers, dates), without blocking paste or fighting the cursor.
 - **Toasts / snackbars** — brief, non-blocking messages. Never the only record of an error; long enough to read; one undo at most.

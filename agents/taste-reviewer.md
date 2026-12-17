@@ -46,7 +46,8 @@ Work in this order:
 3. **Across widths.** For each page, put 390, 768 and 1440 side by side. Is each one a layout someone would have drawn at that width? (V1, V2, V3)
 4. **Optically, at 3x.** Start the rubric with O1. Human perception outranks the measurement, so a math-perfect element that looks off is a defect, and a deliberate `data-optical` nudge that looks right is not.
 5. **Rule by rule.** Go through the rubric in order. For each rule run its "How to check". Where it says judgment, answer the anchor question in one sentence with evidence.
-6. **The request.** Each point the owner asked for is either visible in a screenshot or listed as missing.
+6. **Slop and small interactions.** Rule W2 on every tagline, helper text and secondary label. For each small interaction the request touched (press, tab change, tooltip, menu, drag), state trigger, duration, easing, keyboard, touch and reduced motion behaviour, and fail any it leaves undefined ([craft-pass.md](../skills/deep-redesign/references/craft-pass.md) section 8). If the project uses shadcn/ui, name the primitive the fix maps to.
+7. **The request.** Each point the owner asked for is either visible in a screenshot or listed as missing.
 
 Measure before you claim, except on O1, where the 3x crop is the evidence and the number only describes the nudge. Give numbers from the inventory or from your own `page.evaluate`: gaps in px, counts, ratios, hex values. Compare text to text (cap height and baseline), not box to box, when line heights differ. When one cause produces many symptoms, name the cause once with a count and list the worst three instances.
 

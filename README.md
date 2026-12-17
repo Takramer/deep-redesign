@@ -49,7 +49,7 @@ The skill also carries field notes: traps that recur in redesigns (wrong headlin
 
 Every change passes all five before the owner sees it. The values are defaults; the agent sets the final numbers with the owner.
 
-- **Access.** WCAG 2.2 AA, including reduced motion, no dragging required, a pause for anything that moves on its own, no flashing.
+- **Access.** WCAG 2.2 AA, including reduced motion, no dragging required, a pause for anything that moves on its own, no flashing. Colours, sizes and weights are chosen to meet APCA's contrast levels (body text Lc 75), and must pass AA too.
 - **Fallbacks.** Works with script off, at 400% zoom and by keyboard alone.
 - **Brand.** One easing curve, one duration token, the accent colour as a marker only, no scroll-jacking.
 - **Budget.** Largest paint under 2.0 s on a phone, layout shift under 0.05, interaction to next paint under 200 ms, base script under 15 KB gzipped.
@@ -63,22 +63,32 @@ Those agents read the site after every round, only through the reader script and
 
 ## The taste layer
 
-A page can pass every script and still look unfinished: gaps that change from section to section, too many type sizes, a footer that differs on every page, a tablet layout that is the phone layout stretched, or the stock look of generated sites. `references/taste-rubric.md` turns those judgments into 35 rules, each with a way to check it and a failing and passing example. The `taste-reviewer` agent screenshots every page at 390, 768 and 1440 px, compares the pages with each other, and returns PASS or a ranked list of defects with width, selector, numbers and rule ID. A project's own written design rules win over the rubric.
+A page can pass every script and still look unfinished: gaps that change from section to section, too many type sizes, a footer that differs on every page, a tablet layout that is the phone layout stretched, or the stock look of generated sites. `references/taste-rubric.md` turns those judgments into 36 rules, each with a way to check it and a failing and passing example. The `taste-reviewer` agent screenshots every page at 390, 768 and 1440 px, compares the pages with each other, and returns PASS or a ranked list of defects with width, selector, numbers and rule ID. A project's own written design rules win over the rubric.
 
 ## A shared vocabulary
 
 `references/vocabulary.md` names about 230 things a senior design engineer looks for, each in one plain line with the rule it implies: layout and type (optical alignment, glyph overshoot, concentric radii), states and feel (hover intent, pointer cancellation, interruptible motion, scroll restoration), reliability (idempotency, race conditions, state machines), cognition and navigation (information scent, Fitts's law, change blindness), and a few borrowed from games and formal methods (coyote time, hitstop, liveness, deadlock freedom, vacuously true). Specs, gates, taste reviews and defect reports use the terms, so a finding says which fix to reach for.
 
+## Contrast you can read
+
+`contrast.mjs` measures every text, icon, focus ring and field border against what is actually behind it, in light and dark, at rest and in focus, hover and active. APCA leads because it weighs size, weight and polarity the way people see; WCAG 2.2 AA is the legal floor and must also pass. One plain line per pair gives both numbers and, when either fails, a fix from the project's own colour tokens that meets the APCA level and still passes AA. A pair where the two methods disagree is fixed within the tokens, never by switching to the colour only WCAG 2.2 prefers, and is marked in the report. When one pair shows on several elements, the line names them all, so the fix goes to the shared token. A bad example shown on purpose can be marked `data-contrast-example`; it is still listed, as an example. WCAG 3 draft checks are reported as advisory, because WCAG 3 is still a draft. Details and sources: `references/contrast.md`.
+
+## The craft pass
+
+`references/craft-pass.md` adds what makes a page feel finished: write how each fix will be checked before making it, a polish pass at three widths with touch and a slow connection, before and after shots, layout shift fixed at the source, keyboard only flows, cutting the slop, rebuilding on a scale when a design is messy, a simplicity pass after each round, and small interactions held to trigger, duration, easing, keyboard, touch and reduced motion.
+
 ## The scripts
 
-Ten Node scripts built on Playwright, plus a shared helper. Each takes a URL (local preview, branch preview or live site) or a build folder, which it serves itself. Pages come from the arguments or from `sitemap.xml`. Each prints one line per failure and exits 1 on any failure, so it can gate a merge. `BROWSER=webkit` or `firefox` switches engines.
+Twelve Node scripts built on Playwright, plus a shared helper. Each takes a URL (local preview, branch preview or live site) or a build folder, which it serves itself. Pages come from the arguments or from `sitemap.xml`. Each prints one line per failure and exits 1 on any failure, so it can gate a merge. `BROWSER=webkit` or `firefox` switches engines.
 
 | Script | What it checks |
 |---|---|
 | `widths.mjs` | No sideways scroll at 11 widths from 320 to 1920, scrolled top to bottom with real scrollbars |
 | `align.mjs` | Off-centre icons and labels, doubled borders, clipped or overlapping text, small tap targets, device pairs off a shared baseline, wrapping phone menus, sideways rows that drag up and down, text against a border, at 390, 768 and 1440 |
-| `fallbacks.mjs` | Script off, reduced motion, 400% zoom; no image left hidden by a reveal that waits for script |
-| `keyboard.mjs` | A Tab path through every page: names, visible focus, nothing off screen, no trap |
+| `fallbacks.mjs` | Script off, reduced motion, 400% zoom; no image left hidden by a reveal that waits for script; motion still running after 5 s |
+| `keyboard.mjs` | A Tab path through every page: names, visible focus, nothing off screen, no trap, nothing skipped, no fake buttons, focus kept when menus and dialogs open and close |
+| `contrast.mjs` | Every colour pair by APCA and WCAG 2.2 AA, light and dark, every state, with fixes from the project's tokens |
+| `layout-shift.mjs` | Layout shift on slow 4G with the cache off, and after clicks and typing |
 | `reader.mjs` | The tool simulated readers use: text, accessibility tree, headings, links, tab path, reflow, screenshots |
 | `crawler-view.mjs` | What search, share-card, answer-engine and training crawlers each get; robots.txt per crawler; CDN email rewrites |
 | `live-parity.mjs` | The live site against the build, page by page, with known CDN rewrites named |
@@ -95,7 +105,7 @@ node ~/.claude/skills/deep-redesign/scripts/crawler-view.mjs https://example.com
 BROWSER=webkit node ~/.claude/skills/deep-redesign/scripts/fallbacks.mjs http://localhost:4321 / /about
 ```
 
-Prove the checks still work: `node scripts/check.mjs` (each self-check, plus `align.mjs` and `widths.mjs` on a fixture with one known fault per rule and on a clean one).
+Prove the checks still work: `node scripts/check.mjs` (each self-check, plus `align.mjs` and `widths.mjs` on a fixture with one known fault per rule and on a clean one, and `contrast.mjs`, `keyboard.mjs` and `layout-shift.mjs` on pages with known faults and known contrast answers).
 
 ## What ships in the bundle
 
@@ -107,10 +117,11 @@ skills/humanizer/       copy-editing skill (bundled, MIT, see credits)
 skills/deep-redesign/
   SKILL.md              the method, the operating rules, the round loop
   references/           one guide per phase, personas by site type, field notes,
-                        running it with agents, the taste rubric, the vocabulary
+                        running it with agents, the taste rubric, the vocabulary,
+                        contrast and readability, the craft pass
   templates/            brief, research file, implications, ledger, motion spec,
                         test kit, reader profile, reader agent, round report, progress entry
-  scripts/              the ten checks, lib.mjs, package.json for Playwright
+  scripts/              the twelve checks, lib.mjs, package.json for Playwright
 ```
 
 ## Install
@@ -176,6 +187,7 @@ Read a skill's SKILL.md before installing it, because its instructions load into
 
 - **deep-redesign** (the method, references, templates, scripts and agents): Thomas Kramer, made with Claude. MIT, see [LICENSE](LICENSE).
 - **humanizer** (bundled in `skills/humanizer/`): Siqi Chen, [blader/humanizer](https://github.com/blader/humanizer), MIT, see its [LICENSE](skills/humanizer/LICENSE). Its patterns draw on Wikipedia's "Signs of AI writing" guide and Peter Yang's no-ai-slop skill. The one change here is an Orwell pre-check section; see [UPSTREAM.md](skills/humanizer/UPSTREAM.md).
+- **APCA** contrast maths in `contrast.mjs`: the published APCA 0.0.98G-4g formula and constants by Andrew Somers (Myndex), written out, not bundled; the `apca-w3` package itself is under its own W3 licence, see `references/contrast.md`.
 - **Playwright** (installed by `scripts/package.json`, not copied in) and **Playwright MCP** (started by `.mcp.json` through `npx`): Microsoft, Apache 2.0.
 
 Use it, change it, ship it. If it helps, I'd like to see what you made.

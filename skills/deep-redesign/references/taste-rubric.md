@@ -164,9 +164,9 @@ The accent colour marks a few things (a state, a link, one line, one action). It
 
 ### CL2. Text colours and overlays hold up — fix
 Text uses at most three colours (primary, secondary, accent), secondary text still reads easily, and overlays keep the image alive.
-**How to check:** DOM. From `colours`: fail more than 3 text colours, or secondary text under 4.5:1 (faint grey on white is the usual case). For text over images, sample contrast where the text actually sits, not at the darkest point of the scrim. Fail scrims that reach solid black and logos or icons that vanish on their ground until hovered.
+**How to check:** DOM. From `colours`: fail more than 3 text colours. Contrast itself is `contrast.mjs`: fail any pair under its APCA level or under WCAG 2.2 AA (faint grey on white is the usual case; [contrast.md](contrast.md)). For text over images, sample contrast where the text actually sits, not at the darkest point of the scrim. Fail scrims that reach solid black and logos or icons that vanish on their ground until hovered.
 **Fail:** captions at 2.8:1; a hero image fading to 100% black behind the title; black logo marks on a dark band.
-**Pass:** secondary text at 5:1 or better; scrim stops near 80% with the title measured at 4.5:1 or better.
+**Pass:** secondary text at Lc 60 or better and 4.5:1; scrim stops near 80% with the title measured at 4.5:1 or better.
 
 ## Density
 
@@ -219,6 +219,12 @@ Copy states what the thing is and does, in words the audience would use, with no
 **How to check:** DOM plus judgment. The `copy` inventory lists hits for stock words (unlock, elevate, seamless, supercharge, effortless, empower, revolutionize, cutting-edge, next-level, "take your X to the next level", "built for the modern"). Any hit in a heading is a fail. Then read every heading on its own: could it sit unchanged on a competitor's site? If yes, it fails. Check register against the audience: a community site should sound warm, a professional portfolio sharp and a little personal, a product page exact.
 **Fail:** "Elevate your workflow with seamless collaboration"; a welcome page for a community group written like a terms sheet.
 **Pass:** "Send invoices from your phone. Get paid in two days."; a welcome that says who you will meet and when.
+
+### W2. No slop — fix
+Every tagline, helper text and secondary label tells the reader something they need.
+**How to check:** Eyes. Read each line and ask what the reader loses without it. Fail lines that repeat a heading, promise in general terms, or label what the layout already shows. If cutting one makes the screen unclear, the fault is the layout: report the hierarchy problem (H2, H3), not the copy ([craft-pass.md](craft-pass.md) section 5).
+**Fail:** "Built for teams who care" under a product name; "Learn more" beside a heading that is already a link; an eyebrow repeating the title.
+**Pass:** a heading that names the thing, one line that says what it does with a number, and the action.
 
 ## Looks generated
 
