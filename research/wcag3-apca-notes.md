@@ -5,10 +5,12 @@
 - Done: research (2026-12-17), sources below. Read the current QA loops in deep-redesign and studio.
 - Decided: APCA leads design choices, WCAG 2.2 AA stays the legal floor. No apca-w3 package (its licence is not MIT, see Licence); a small script from the published formula and constants instead, constants unchanged.
 - Done: both skills edited (2026-12-17). check.mjs passes all 13 checks. APCA values match apcacontrast.com on 7 of 7 pairs.
-- Done: proven on the portfolio (read only) and on the sample page. Sample 9 fails, 0 after its fixes. Portfolio contrast 9 fails, 2 after token fixes in a copy under /tmp.
+- Done: proven on a real portfolio site (read only) and on the sample page. Sample 9 fails, 0 after its fixes. Portfolio contrast 9 fails, 2 after token fixes in a copy under /tmp.
 - Decided: large text is 36 px or 24 px bold, as the official calculator words it; Bronze names only text over 36 px.
 - Decided: a fix offers the nearest token and, when smaller, a one step colour, since a token can flatten a hierarchy. Pairs on several elements are fixed at the shared token. `data-contrast-example` marks a bad example shown on purpose.
-- Next: owner reads both reports. Push, merge and installing the updated skills wait for the owner's OK.
+- Done: ported one fix found only in an installed copy (keyboard.mjs: buttons without ids are separate stops, not a trap), with a sample case.
+- Decided: other installed-only differences in studio are personal setup (names, paths, accounts), not lost edits, so they stay out of this public repo.
+- Next: owner reviews the draft pull requests. Merging and installing wait for the owner's OK.
 
 ## Status today (checked 2026-12-17)
 

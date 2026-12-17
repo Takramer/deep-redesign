@@ -35,7 +35,8 @@ const probe = () => {
   const covered = !!top && !e.contains(top) && !top.contains(e) && barOnTop
   e.dataset.kbSeen = '1'
   const id = e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.getAttribute('href') ? `[href="${e.getAttribute('href')}"]` : '')
-  return { id, name, ring: focused !== plain, onscreen: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth, covered, size: r.width * r.height }
+  // Position joins the id: four buttons in a row without ids or hrefs are four stops, not a trap.
+  return { id, key: id + '@' + Math.round(r.left + scrollX) + ',' + Math.round(r.top + scrollY), name, ring: focused !== plain, onscreen: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth, covered, size: r.width * r.height }
 }
 
 // After a full Tab path: what Tab never reached, positive tabindex, and fake buttons.
@@ -92,8 +93,8 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
       const s = await p.evaluate(probe)
       if (!s) { if (count) break; else continue } // back to the page: the path is done
       count++
-      if (s.id === last) { if (++same >= 3) { fails.push(`${w} ${u}: focus stuck on ${s.id}`); break } } else same = 0
-      last = s.id
+      if (s.key === last) { if (++same >= 3) { fails.push(`${w} ${u}: focus stuck on ${s.id}`); break } } else same = 0
+      last = s.key
       const where = `${w} ${u} stop ${count} ${s.id}`
       if (!s.name) fails.push(`${where}: no accessible name`)
       if (!s.ring) fails.push(`${where}: looks the same focused and unfocused`)
