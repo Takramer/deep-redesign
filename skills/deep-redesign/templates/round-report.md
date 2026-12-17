@@ -19,11 +19,19 @@ Plain sentences, one per item, with its plan ID.
 
 Paste each gate's own last line. Say which engines ran. Say plainly what failed and what was skipped.
 
+For each fix: the check named before it was made (check, screen, width), its result, and the before and after shots.
+
 - widths (chromium, webkit, firefox):
 - fallbacks:
 - keyboard:
+- contrast (pairs measured, fails, pairs marked "APCA and WCAG 2.2 disagree", check: lines judged by eye):
+- layout shift (slow 4G):
 - motion:
 - crawler view:
+
+## Removed
+
+What the simplicity pass cut, and why.
 
 ## Not done
 

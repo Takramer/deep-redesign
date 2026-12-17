@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Known answers for contrast.mjs (check.mjs asserts each). APCA Lc and WCAG ratios worked out from the
+     published formulas; the first five match the official APCA calculator (references/contrast.md). -->
+<meta charset=utf-8><meta name=viewport content="width=device-width"><title>Contrast fixture</title>
+<style>
+  :root{--ink:#111111;--ink-2:#595959;--muted:#767676;--faint:#888888;--paper:#ffffff;--blue:#0077cc;--sky:#8cc8ff;--night:#121212;--fog:#a0a0a0;--snow:#e6e6e6}
+  body{margin:0;font:16px/1.5 sans-serif;color:var(--ink);background:var(--paper)}
+  .light{background:var(--paper);color:var(--ink);padding:16px 24px}
+  #muted-body{color:var(--muted)} #faint-label{color:var(--faint)} #thin-body{color:var(--ink-2);font-weight:300} #big{font-size:48px;font-weight:400;color:var(--faint);margin:0}
+  button{font:600 16px sans-serif;border:0;padding:12px 16px;margin:4px;min-height:44px}
+  #white-btn{background:var(--blue);color:#fff} #black-btn{background:var(--blue);color:#000}
+  #ring{background:var(--paper);color:var(--ink);border:2px solid var(--ink)} #ring:focus-visible{outline:2px solid #cccccc;outline-offset:2px}
+  #dis{background:var(--paper);color:#cccccc;border:1px solid #cccccc}
+  nav a{color:var(--ink);display:inline-block;padding:12px 0} #hov:hover{color:#bbbbbb}
+  #over{background:linear-gradient(90deg,#000,#0077cc);color:#fff;padding:16px}
+  #hue-p a{color:#2b2bd9;text-decoration:none}
+  #tight{height:48px;overflow:hidden;width:280px}
+  #dk{padding:16px 24px} .dim{color:#595959}
+  @media (prefers-color-scheme:dark){body{background:var(--night);color:var(--snow)} .dim{color:#6e6e6e}}
+</style>
+<section class=light>
+  <p id=ok-body>Plain body text, near black on white, long enough to count as body copy for the check.</p>
+  <p id=muted-body>Muted body text in mid grey on white, long enough to count as body copy for the check.</p>
+  <p><span id=faint-label>Faint label</span></p>
+  <p id=thin-body>Thin body text, weight 300 in dark grey, long enough to count as body copy here too.</p>
+  <h2 id=big>Large grey heading</h2>
+  <button id=white-btn>White on blue</button><button id=black-btn>Black on blue</button>
+  <button id=ring>Ring</button><button id=dis disabled>Disabled</button>
+  <nav aria-label=Links><a id=hov href=#a>Hover me</a></nav>
+  <div id=over>Text over a gradient</div>
+  <p id=hue-p>Read the <a id=hue href=#b>notes</a> before the meeting today.</p>
+  <div id=tight>Two lines of text in a box that is fixed at forty eight pixels tall.</div>
+  <figure data-contrast-example style="margin:0"><p id=example style="color:#b0b0b0">A pale setting shown on purpose</p></figure>
+  <p><small id=tiny style="font-size:11px">Tiny print</small></p>
+</section>
+<section id=dk><p class=dim id=dim>Dim words</p></section>

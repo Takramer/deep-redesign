@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Faults for layout-shift.mjs: a banner pushed in above the content after load, and a button whose
+     result lands 800 ms later, above the button, shoving the page down with no input to explain it. -->
+<meta charset=utf-8><meta name=viewport content="width=device-width"><title>Shift fixture</title>
+<style>body{margin:0;padding:16px 24px;font:16px/1.5 sans-serif} button{min-height:44px;padding:8px 16px} p{margin:0 0 16px}</style>
+<div id=slot></div>
+<h1>Shift fixture</h1>
+<p>Paragraph one, which the late banner pushes down.</p>
+<div id=late-slot></div>
+<button id=load-more>Load more</button>
+<p>Paragraph two.</p>
+<div style="height:600px;background:#f4f4f4">A tall block the banner shoves down.</div>
+<script>
+  addEventListener('load', () => setTimeout(() => { const d = document.createElement('div'); d.id = 'banner'; d.style.height = '300px'; d.style.background = '#eee'; d.textContent = 'Late banner'; document.getElementById('slot').append(d) }, 600))
+  document.getElementById('load-more').addEventListener('click', () => setTimeout(() => { const d = document.createElement('div'); d.id = 'results'; d.style.height = '200px'; d.textContent = 'Results'; document.getElementById('late-slot').append(d) }, 800))
+</script>

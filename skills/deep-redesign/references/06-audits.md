@@ -34,7 +34,8 @@ Answer engines quote text they can read. Make the important facts plain text in 
 
 ## 4. Accessibility
 
-- WCAG 2.2 AA as the floor; check contrast on every text and background pair, including text over images.
+- Contrast: `contrast.mjs` on every page, light and dark, every state. APCA levels decide design choices; WCAG 2.2 AA must also pass. Every `check:` line (text over images or gradients) gets a 3x crop and a verdict by eye ([contrast.md](contrast.md)).
+- WCAG 3 draft checks (text size and spacing, focus indicator, motion over 5 s, hue not relied on) are reported as "WCAG 3 draft, advisory". They are not requirements.
 - Keyboard: every control reachable, visible focus, logical order, no trap, Escape closes overlays (`keyboard.mjs`).
 - A menu is a disclosure: a button with `aria-expanded`, at least 44 by 44 px, the page behind it inert while open.
 - Reduced motion: no motion from interaction, nothing moving by itself; the page is complete without it (`fallbacks.mjs`).
@@ -46,7 +47,7 @@ Answer engines quote text they can read. Make the important facts plain text in 
 
 - Measure on a throttled phone profile, several runs, and report the median.
 - Report **perceived latency** beside the lab numbers: time to the first visible response for each main action (press state, skeleton, first content). Aim for acknowledgement under 100 ms and a response inside the Doherty threshold (about 400 ms); stream content top first (**progressive rendering**).
-- Budgets from the gates: largest paint, layout shift, interaction delay, script weight.
+- Budgets from the gates: largest paint, layout shift, interaction delay, script weight. `layout-shift.mjs` measures shift on slow 4G and after input.
 - Serve images at the size they are shown, in a modern format, with `width` and `height` set so nothing jumps.
 - Load each interactive moment's code only when its element nears view or on first touch.
 - Prefetch or prerender on intent (a short hover), not on load.

@@ -12,7 +12,7 @@ Write what the site is, for whom, and the one idea that runs through it. For exa
 
 Every idea passes every gate before the owner sees it. A fail stays in the lab. Adapt the values; keep the five kinds.
 
-1. **Access.** WCAG 2.2 AA. Motion that comes from interaction can be turned off (2.3.3), through `prefers-reduced-motion`. A way to do anything without dragging (2.5.7). A pause for anything that moves by itself for over 5 seconds (2.2.2). No flashing (2.3.1).
+1. **Access.** WCAG 2.2 AA, with colours, sizes and weights chosen to meet APCA's Bronze levels (body text Lc 75), which must also pass AA ([contrast.md](contrast.md)). Motion that comes from interaction can be turned off (2.3.3), through `prefers-reduced-motion`. A way to do anything without dragging (2.5.7). A pause for anything that moves by itself for over 5 seconds (2.2.2). No flashing (2.3.1).
 2. **Fallbacks.** Works with script off, at 400% zoom and by keyboard alone. Browsers without a feature (for example cross-page view transitions) get a plain, complete page.
 3. **Brand.** A fixed, short list: one easing curve, one duration token for state changes, the accent color only as a marker, no scroll-jacking (no smooth-scroll library, no section that pins the page while the wheel turns). A new curve or token needs the owner's yes.
 4. **Budget.** Numbers, not adjectives. A strong default: largest paint under 2.0 s on a phone, layout shift under 0.05, interaction to next paint under 200 ms, no task over 50 ms during an interaction, base script under 15 KB gzipped, each interactive moment loading its own code near view, under 40 KB gzipped unless the owner signs off.
