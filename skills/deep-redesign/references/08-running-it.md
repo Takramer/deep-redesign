@@ -12,7 +12,7 @@ A redesign like this is weeks of work. These habits keep it affordable and keep 
 ## Sessions
 
 - **A fresh session per round.** Every message in a conversation rereads the whole conversation from cache. A run that keeps most of the work in one long chat can spend about a third of its cost on those rereads. Starting each round fresh from the handoff page cuts that.
-- **Parallel sessions for independent items.** Items that touch different files can run at once, each in its own git worktree on its own branch. Items that touch the same files run one after the other. Merge on the owner's word, then run the gates on the merged result: two branches that each pass can still clash.
+- **Parallel sessions for independent items.** Items that touch different files can run at once, each in its own git worktree on its own branch; items that touch the same files run one after the other. The full routine (ownership map, ports, merge order, the integration check) is in [engineering.md](engineering.md) section 8.
 - **Subagents for wide reading.** Research tracks, simulated readers and long searches suit subagents that return a short answer (a file path and five findings). The main session keeps a small context.
 - **Cheaper models for mechanical work.** Running checks, renaming, reformatting and reading logs do not need the strongest model.
 
@@ -24,8 +24,7 @@ A redesign like this is weeks of work. These habits keep it affordable and keep 
 
 ## Safety
 
-- Never push the production branch without the owner's word. Push review branches for previews.
-- Never force-push a branch other systems pull from.
+Branches, undo, secrets, prompt injection and supply chain: [engineering.md](engineering.md). On top of that:
+
 - Ask before deleting anything that is not clearly scratch. Move to the trash instead of deleting where possible.
-- Do not read or print secrets. Name the variable and what breaks without it.
 - New cloud resources (buckets, databases, paid services) need the owner's yes.

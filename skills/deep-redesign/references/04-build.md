@@ -29,9 +29,9 @@ One round is one set of plan items, built, checked and reported together.
 
 Build every state the synthesis named, not only the happy path: empty, loading (a skeleton shaped like the content, so nothing shifts), error (in place, keeping what the reader typed), success, and the longest real content. Interactions get the feel details by name: **pointer cancellation** (act on release), **touch tolerance**, **press feedback**, **interruptible** motion, **scroll restoration** on Back. [vocabulary.md](vocabulary.md) has each one in a line.
 
-1. Each item, or each A/B option, on its own branch (`review-a-home`, `review-b-home`). Separate worktrees if several agents build at once; never two writers on the same files.
-2. Run every gate in `scripts/` against a local preview of that branch, in chromium, webkit and firefox.
-3. Push branches only, never the production branch, so the host builds a preview URL per branch.
+1. Each item on its own branch off the round's integration branch, in its own worktree when several agents build at once; never two writers on the same files. Shared parts (tokens, nav, footer) are built first, by one lane.
+2. Each lane runs the fast checks on its own pages in chromium. After the merge, run every gate in `scripts/` on the merged build in chromium, webkit and firefox ([engineering.md](engineering.md) §9).
+3. A/B options branch off the merged result (`review-a-home`, `review-b-home`), so each preview shows the whole site. Push branches only, never the production branch, so the host builds a preview URL per branch.
 4. Record what the owner needs to see: a short film of each moment, stills at desktop and phone width, the preview links.
 5. Send one report (`templates/round-report.md`): what landed, the links, the check output in the same words the checks print, and every open question with its choices. No progress pings in between.
 6. On the owner's pick: merge, build, run the gates on the merged result, deploy, then check the live site (phase 6, live parity).
@@ -47,8 +47,8 @@ Make one share image per important page (1200 by 630), set `og:image` with width
 
 ## Commits and deploys
 
-- Commit or push only when the owner asks. Branch first if you are on the default branch.
-- Short, plain commit subjects that say what changed and why.
+Follow [engineering.md](engineering.md): one branch per item, checkpoint commits after each passing step, lanes merged into the round's integration branch, one draft PR from there to the production branch with the check output and a link to the round report, the owner merges. Two traps from real runs:
+
 - If a push hook does extra work (for example publishing a public copy), check that it ran. A hook can fail while the push itself succeeds.
 - Large pushes over HTTPS can time out (HTTP 408). Retry once with a bigger buffer (`git -c http.postBuffer=524288000 push`) before anything else.
 
