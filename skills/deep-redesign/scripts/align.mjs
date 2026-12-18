@@ -136,7 +136,8 @@ function audit({ tol, phone }) {
   // target
   const CONTROLS = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab]', tappable = []
   if (phone) for (const el of document.querySelectorAll(CONTROLS)) {
-    if (!vis(el)) continue
+    // pointer-events: none takes no press, so it is no target: a cover turned edge-on on a 3D carousel.
+    if (!vis(el) || getComputedStyle(el).pointerEvents === 'none') continue
     const p = el.parentElement, inline = el.tagName === 'A' && p && [...p.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
     const r = el.getBoundingClientRect()
     if (!inline && (r.width < 24 || r.height < 24)) flag('target', el, `tap target ${r.width.toFixed(0)}x${r.height.toFixed(0)} px, under 24`)
