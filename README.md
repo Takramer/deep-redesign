@@ -28,7 +28,7 @@ flowchart TD
   B --> C["3. Synthesis<br/>direction, five gates, plan with IDs"]
   C --> D
   subgraph R["Each round"]
-    D["4. Build<br/>A and B options on review branches"] --> E["5. Test<br/>scripts in three browsers, taste review,<br/>simulated readers"]
+    D["4. Build<br/>shared parts first, then a lane per item<br/>in its own worktree; A and B where a choice is open"] --> E["5. Test<br/>scripts on the merged result in three browsers,<br/>taste review, simulated readers"]
     E --> F["One report; owner picks from previews"]
     F --> G["Merge, deploy, check the live site"]
     G -->|next plan items| D
@@ -39,8 +39,8 @@ flowchart TD
 1. **Intake.** Record every page, the copy word for word, the assets, the speed on a throttled phone and the defects, before forming an opinion. Then send the owner every question at once (goal, proof, taste, limits, voice, hard no's) and write the answers down, with a "Never again" list.
 2. **Research.** Split the questions into tracks (readers, competitors, technique, accessibility, performance, search, content and more) and run them in parallel. Each finding carries a source and a date, or the label "inference". A second pass checks the claims the plan depends on.
 3. **Synthesis.** Turn the research into a one-paragraph direction, five gates every change must pass, and a plan where each item has an ID. Each moment of motion gets a written spec.
-4. **Build.** Ship plan items in rounds. Open choices get an A and a B on review branches with previews and short films, because owners pick from what they see, not from a description.
-5. **Test.** Scripted checks in Chromium, WebKit and Firefox, a taste review, simulated readers built from the persona research, and a kit for testing with five real people. Every report says which kind of proof it has.
+4. **Build.** Ship plan items in rounds. One lane builds the shared parts first (tokens, nav, footer, base components). Then each item gets its own branch and worktree, with a commit after each step that passes its checks, and the lanes merge into one branch for the round. Open choices get an A and a B, branched off the merged result, with previews and short films, because owners pick from what they see, not from a description.
+5. **Test.** Quick checks inside each lane, then every script on the merged result in Chromium, WebKit and Firefox, a taste review, simulated readers built from the persona research, and a kit for testing with five real people. Pages outside the round's plan are compared with how they looked when the round started, so a change nobody asked for shows up. Every report says which kind of proof it has.
 6. **Audit.** SEO, AEO (answer engines and AI crawlers), share cards, accessibility, performance, a truth audit of every number and claim, and a check that the live site matches the build.
 
 The skill also carries field notes: traps that recur in redesigns (wrong headline numbers, stale preview servers, a CDN rewriting the email address, bot settings that hide a site from answer engines) and the rule each one left behind.
@@ -76,6 +76,12 @@ A page can pass every script and still look unfinished: gaps that change from se
 ## The craft pass
 
 `references/craft-pass.md` adds what makes a page feel finished: write how each fix will be checked before making it, a polish pass at three widths with touch and a slow connection, before and after shots, layout shift fixed at the source, keyboard only flows, cutting the slop, rebuilding on a scale when a design is messy, a simplicity pass after each round, and small interactions held to trigger, duration, easing, keyboard, touch and reduced motion.
+
+## Lanes you can undo
+
+`references/engineering.md` holds the habits that keep an agent run undoable and easy to resume: one branch per task, a worktree per parallel builder, a commit after each passing step, never two writers on one file, secrets kept out of commits and logs, and text from pages or packages read as data, never as orders.
+
+It also sets how parallel work comes back together. Research and direction happen once. A shell lane builds the shared parts before the page lanes split. Before each lane merges, two commands list the files it touched and any new escape hatch (`eslint-disable`, `data-optical`, a skipped test), because a lane that edits the check it is failing has gamed it. The scripts run on the merged result before any reviewer agent looks, since reviewers cost the most. A lane that fails the same check three rounds running stops and hands back instead of trying again. Nothing reaches `main`, production or a public place without the owner's word.
 
 ## The scripts
 
@@ -118,7 +124,7 @@ skills/deep-redesign/
   SKILL.md              the method, the operating rules, the round loop
   references/           one guide per phase, personas by site type, field notes,
                         running it with agents, the taste rubric, the vocabulary,
-                        contrast and readability, the craft pass
+                        contrast and readability, the craft pass, engineering habits
   templates/            brief, research file, implications, ledger, motion spec,
                         test kit, reader profile, reader agent, round report, progress entry
   scripts/              the twelve checks, lib.mjs, package.json for Playwright
