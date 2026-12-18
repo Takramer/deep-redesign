@@ -63,7 +63,7 @@ Those agents read the site after every round, only through the reader script and
 
 ## The taste layer
 
-A page can pass every script and still look unfinished: gaps that change from section to section, too many type sizes, a footer that differs on every page, a tablet layout that is the phone layout stretched, or the stock look of generated sites. `references/taste-rubric.md` turns those judgments into 36 rules, each with a way to check it and a failing and passing example. The `taste-reviewer` agent screenshots every page at 390, 768 and 1440 px, compares the pages with each other, and returns PASS or a ranked list of defects with width, selector, numbers and rule ID. A project's own written design rules win over the rubric.
+A page can pass every script and still look unfinished: gaps that change from section to section, too many type sizes, a footer that differs on every page, a tablet layout that is the phone layout stretched, or the stock look of generated sites. `references/taste-rubric.md` turns those judgments into 37 rules, each with a way to check it and a failing and passing example. The `taste-reviewer` agent screenshots every page at 390, 768 and 1440 px, compares the pages with each other, and returns PASS or a ranked list of defects with width, selector, numbers and rule ID. A project's own written design rules win over the rubric.
 
 ## A shared vocabulary
 
