@@ -36,6 +36,7 @@ When a design is messy, do not fix screens one by one.
 1. List its five biggest hierarchy and density problems, with evidence from `taste.mjs` (gap values, type combinations, colours in use).
 2. Lock three scales before touching a screen: spacing (one base unit, about 6 to 8 steps), type (about 5 sizes, each with its line height and weight), colour (a small set of tokens by role: text, muted text, surface, line, accent, each pair checked with `contrast.mjs`).
 3. Rebuild each screen from the scales. Anything off scale needs a written reason.
+4. Name the blocks that keep coming back (list card, form sheet, empty state) once real screens exist, not before. Give each one sentence: what it holds and where it is used. New screens are then stacks of named blocks.
 
 ## 7. Could it be simpler
 
@@ -57,3 +58,31 @@ Hold every small interaction (a button press, a tab change, a tooltip, a drag ha
 Reference galleries for ideas, never to copy: https://transitions.dev (motion timing and easing), https://beautifului.dev (patterns for AI agent interfaces), https://microinteractions.dev (buttons, tabs, tooltips, drag handles). Cite the study a suggestion came from.
 
 If the project uses shadcn/ui, name the primitive a fix maps to (Dialog, Popover, Tabs, Tooltip, Sheet, Command) so the fix reuses what is there. Suggest; never install a library or component without the owner's yes.
+
+## 9. Words on controls
+
+Copy fails in the same few ways, and a script finds most of them:
+
+- a button that says OK, Submit or Confirm instead of the verb and the thing ("Delete project", "Buy 10 shares of AAPL");
+- "Are you sure?" instead of naming what will be lost. If it can be undone, skip the dialog and offer Undo;
+- an error that gives a code or "Invalid" instead of what happened and how to fix it;
+- one thing with two names ("log in" on one screen, "sign in" on the next). Pick one and write it in the project's glossary;
+- a label that changes while it works and resizes its button. Hold the width, and keep the accessible name.
+
+Checkers, if installed: `find ~/.claude -name 'check-ux-writing.mjs' -o -name 'check-interaction-states.mjs'`, then `node <checker> <src folder>`. They read source and change nothing. Both are heuristics: a proper name reads as Title Case, and a ring removed from a heading that only script can focus is fine. Judge each finding; the product's own voice and casing rule win. From [batuhankarasakal/Skills](https://github.com/batuhankarasakal/Skills) (MIT).
+
+## 10. When the work is in a Figma file
+
+A screenshot resolves variables, so it hides what is wrong underneath. After each batch, run a script over the file, not only over a picture of it:
+
+- every fill and stroke is bound to a variable, and its stored fallback colour matches that variable (`variable.resolveForConsumer(node).value`; a hand-typed black fallback is the usual fault);
+- every text node uses a text style;
+- icon stroke weight follows icon size;
+- "clip content" is on only where something is meant to be cut;
+- buttons match the size, radius and padding rules.
+
+Print a count per line and what was fixed.
+
+## 11. The footer
+
+The last thing a reader sees is usually the least designed. Give it the same care as the hero: one idea, the contact action in reach, and complete with motion off. References, to study and not to copy: letters that stretch (normalisboring.es), frosted glass over a photograph (deltacafes.com), a background revealed behind the page (zenarate.com), stepped blocks (virugroup.com), photographs on hover over a large wordmark (agencyhabitat.com; give touch and keyboard another way in).

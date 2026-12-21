@@ -20,7 +20,7 @@ The method has six phases. Each phase ends with a file on disk, so a fresh sessi
 
 Field notes (traps that recur, and the rule each leaves behind): [references/07-field-notes.md](references/07-field-notes.md). How to run this with agents without burning money or context: [references/08-running-it.md](references/08-running-it.md). Branches, worktrees, commits, pull requests, undo, secrets and handoffs, with each term defined: [references/engineering.md](references/engineering.md).
 
-Contrast and readability, APCA first with WCAG 2.2 AA as the floor: [references/contrast.md](references/contrast.md). The craft pass (how each fix is checked, polish, layout shift, keyboard only, slop, scales, simplicity, small interactions): [references/craft-pass.md](references/craft-pass.md).
+Contrast and readability, APCA first with WCAG 2.2 AA as the floor: [references/contrast.md](references/contrast.md). The craft pass (how each fix is checked, polish, layout shift, keyboard only, slop, scales, simplicity, small interactions, words on controls, Figma files, the footer): [references/craft-pass.md](references/craft-pass.md).
 
 The words to name what you see, from optical alignment to hover intent to liveness: [references/vocabulary.md](references/vocabulary.md). Specs, gates, defect reports and taste reviews use them, so a fault points at its fix.
 

@@ -37,6 +37,19 @@ Build every state the synthesis named, not only the happy path: empty, loading (
 6. On the owner's pick: merge, build, run the gates on the merged result, deploy, then check the live site (phase 6, live parity).
 7. Write one progress entry (`templates/progress-entry.md`) and update the handoff page.
 
+## Briefing a builder
+
+The first message to a builder matters most. Put in it:
+
+- the exact values: token names with their numbers, type sizes, spacing steps, the grid. A design system that exists in the project is not one the builder has read;
+- the sections in order, with their real copy and every state;
+- what to avoid, in the owner's words;
+- the check that will prove it.
+
+After that, ask for one change at a time: the element, what it is now, what it should be. To rethink a layout, start again from the brief on a new branch. Do not tell a working session to "step back and reconsider": it tends to throw away what was right.
+
+Source: Contra Labs compared five designers in Claude Design on one brief. The one opening that named visual values gave the only result its designer called production-ready. In the longest session, quality hit its lowest point right after a "step back and reconsider" prompt. Five people, one brief, results they rated themselves: a hint, not proof.
+
 ## Device frames and screenshots
 
 Readers notice fake frames. Drawn device frames look fake; use manufacturer bezels (Apple publishes them for its devices, with a license to accept) and browser screenshots composited into a real laptop bezel. Show a phone beside a laptop at true relative scale. Take screenshots with a real viewport (the bundled Playwright MCP server or `scripts/reader.mjs shot`), not a headless window size flag: one tool laid phone pages out about 500 px wide and cropped them, so every phone still it made was wrong.

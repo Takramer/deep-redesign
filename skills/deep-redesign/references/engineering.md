@@ -96,6 +96,19 @@ git diff <integration>...<lane> | rg '^\+.*(data-optical|eslint-disable|ts-ignor
 - The first lists every file the lane touched. Any path outside its folders, or any check script, fixture, test or lint config, blocks the merge until the lead understands why. A lane that edits the check it is failing has gamed it.
 - The second lists every new escape hatch. `data-optical` is fine when it corrects something real, but the alignment script skips any element carrying it, so one attribute can silence the check. List every hit in the report with its reason.
 
+### What every handoff carries
+
+Six fields, in a file, so the next agent never has to guess or reread a chat:
+
+1. the task, in one line a person could act on;
+2. the inputs it already has, by path;
+3. what counts as done, written before the work started;
+4. what was checked, against what, with the counts;
+5. what was tried and failed, and what the owner already rejected;
+6. who owns it if it stops here.
+
+Field 5 saves the most work. Without it the next session tries the rejected idea again.
+
 ### Merge conflicts
 
 - On a conflict the lead runs `git merge --abort` and sends it to the lane merged second, with the conflicting files named. The lead never edits conflicted content by hand.
@@ -154,11 +167,40 @@ A lane stops and hands back, instead of trying again, when any of these happens:
 
 - the same check fails three rounds running;
 - five rounds pass in total without all its checks green;
-- a round ends with more failures than the round before (reset to the last green checkpoint first).
+- a round ends with more failures than the round before (reset to the last green checkpoint first);
+- the number of failures has not dropped for two rounds running. More tries will not help: change the plan or the check, or hand it back.
 
 Before counting a failure, rerun the failing check once with no change. A different result means the check is **flaky** (passes or fails at random): report it, do not "fix" the code for it.
 
 A stopped lane hands back its branch at the last green commit, the failing output word for word, each attempt with its commit hash, its best guess at the cause, and what it needs. The round ships without it. A retry goes to a fresh agent with only that evidence, not the tired one's reasoning.
+
+### A retry needs more than "failed"
+
+Every retry, by the same agent or a fresh one, starts from this:
+
+```
+FAILED     the check, the page, the width
+EXPECTED   what it should show
+SAW        what it showed, with file:line or selector
+FENCE      the only files this try may touch
+DEAD ENDS  what was already tried, one line each
+```
+
+For a bug, the check must fail on the current code before the fix. A test that already passes proves nothing.
+
+**The builder never edits what judges it**: check scripts, fixtures, existing tests, lint config, baselines. If a check is wrong, the lane says so and stops; the lead changes it. **Freeze what passed**: after a failure, only the failed part runs again.
+
+### Gate by the cost of undo
+
+An agent's confidence is not evidence. Ask what it costs to take the change back:
+
+| Undo | Examples | Gate |
+|---|---|---|
+| One revert | copy, a component, a test | green checks |
+| Cleanup | tokens, shared helpers, schema, sign-in | green checks and a fresh reviewer |
+| None | sent email, a charge, deleted data, a production migration | the owner says yes, whatever the checks say |
+
+Work that pauses for a yes can run again from the top when it resumes. Put the pause before the side effect, or make the step safe to run twice (`open the PR if there is none`).
 
 ### Push every correction into the strongest layer
 
@@ -170,6 +212,12 @@ When the owner, a reviewer or a check catches the same mistake twice, move the f
 4. **A note for human review**: depends on someone noticing every time. Use it to discover gaps, then move them up.
 
 A rule written only in chat is gone next session. A check that fails the build catches every future agent.
+
+Three habits make a correction stick:
+
+- **Write the reason and the date with the rule**, one sentence each, in the project's design doc. When a case comes up that the rule does not cover, the reason decides it.
+- **Apply it everywhere it already applies.** A correction to one button is a correction to every button like it, on every page. Search for the pattern, fix them all, and report the count.
+- **Retest old rules when the model changes.** Each rule was added for something a model got wrong. Remove one on a branch and run the same task: same or better means delete it. `/doctor prompt-audit` in Claude Code lists instructions that are out of date or contradict each other, and changes nothing until told to.
 
 ### Autonomy follows verifiability
 
@@ -194,5 +242,7 @@ Not needed for a one-person studio run, but common in teams and docs:
 - NVIDIA AI Red Team, sandboxing agentic workflows: https://developer.nvidia.com/blog/practical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk
 - Real Python, git worktrees for AI agents: https://realpython.com/git-worktree-ai-agents/
 - Addy Osmani, Software factories, light and dark (2026-07-20): https://addyosmani.com/blog/software-factories/
+- Prompt, context, harness, loop, graph (failure packet, stall exit, undo tiers; X article, 2026-11): https://x.com/seeconvm/status/2120230075496853684
+- Claude Code, audit your instruction files: https://code.claude.com/docs/en/memory#audit-your-instruction-files
 - Lauren Tan on the term "software factory" (X): https://x.com/poteto/status/2130046873268334977
 - Lauren Tan with Matt Pocock, verification-first agents (secondary summary): https://atlasnote.ai/en/articles/poteto-pstack-ai-agent-verification
