@@ -39,6 +39,20 @@ Phase 1's `persona-researcher` wrote one agent per persona into the project, at 
 
 Simulated readers rarely find anything critical on a site that passed the gates, but their top asks (a fact the first look misses, a missing link, two menu items that lead to the same page) make a good next round. Treat this as a cheap pre-test, not as the test.
 
+### First-time users, for anything with a flow
+
+Readers read; products also get used. When the site has a sign-up, a form, a checkout or an app behind it, send agents through it in a real browser (Playwright), from the landing page to the first success. One agent per behaviour, and only the behaviours that fit:
+
+| First-time user | What it does |
+|---|---|
+| Impatient | skims, presses the first button, leaves at the first error |
+| Skeptic | reads pricing, terms and privacy before signing up |
+| On a phone | 375 px, touch, slow connection |
+| Second-language reader | does only what the words on screen literally say |
+| Breaker | pastes junk, goes back mid-flow, double-clicks everything, reloads halfway |
+
+Each one takes a screenshot at every moment of doubt and quotes the text that caused it. Merge the reports into one list ordered by how many of them hit the same thing, fix it, then send the same agents through again. Use a local or test build with test accounts and test payments, never real users' data. Three behaviours cover most sites; all five are for a launch.
+
 ## 3. Real readers
 
 Five people, one per reader type, 30 minutes each. Use `templates/test-kit.md`:

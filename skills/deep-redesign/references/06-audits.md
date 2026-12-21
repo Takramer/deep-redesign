@@ -59,6 +59,7 @@ Answer engines quote text they can read. Make the important facts plain text in 
 - Every number and claim on the live site appears in the ledger as "safe to state", with a source.
 - Products the site links to work today. A site can be fine while the product it links to is broken; open every linked product and use it.
 - Dates, titles and availability are current.
+- Copy an agent wrote gets a fresh agent that opens every source and returns one row per claim: the claim, `verified`, `incorrect` or `unresolved`, the URL, the correction. Fix or cut everything that is not `verified`.
 
 ## 7. Live parity
 
