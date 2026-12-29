@@ -76,6 +76,7 @@ Each script takes a target first: a URL (local preview, branch preview, live sit
 | `scripts/widths.mjs` | No sideways scroll at 11 widths from 320 to 1920, scrolled top to bottom with real scrollbars; optional selectors that must hold one line; first-screen stills |
 | `scripts/taste.mjs` | Inventory, not a gate: section structure and edges, gaps, type combinations, line length, radii, shadows, borders, colour share, button styles, header and first-screen sizes, stock copy, and a cross-page table marking values that drift. Feeds the taste rubric; exits 0, or 2 when a page does not load |
 | `scripts/align.mjs` | The faults an owner finds at 400% zoom, at 390, 768 and 1440: an icon or label (or icon + label as one group) off the centre of its control, two borders where boxes meet, clipped or overlapping text, tap targets under 24 px, pictures side by side that share no baseline or centre, phone menus that wrap or end cleanly between items, sideways rows that also drag up and down, text against a border. `--shots` outlines each finding in red. `centre` is box maths: mark a deliberate optical nudge with `data-optical="what it corrects"` |
+| `scripts/room.mjs` | Room to read, with every menu and fold opened in turn: words on words, an icon, knob or button lying on words, words closer than 6 px to the sides or 4 px to the top and foot of their box. `--dark` adds dark mode. `align.mjs` only sees the page as it loads |
 | `scripts/fallbacks.mjs` | Script off, reduced motion (nothing still moving after 2 s), 400% zoom (a 320 by 200 view); no image left hidden by a reveal that waits for script; advisory line for motion still running after 5 s |
 | `scripts/keyboard.mjs` | Tab through each page: every stop has a name, a visible focus ring and is on screen; no focus trap; nothing skipped, no positive `tabindex`, no div posing as a button; focus not lost when a menu or dialog opens and closes |
 | `scripts/contrast.mjs` | Every text, icon, ring and border pair, light and dark, rest, focus, hover and active: APCA level and WCAG 2.2 AA in one line each, with a fix in the project's tokens; WCAG 2.2 1.4.1 and 1.4.12; WCAG 3 draft advisory lines ([references/contrast.md](references/contrast.md)) |
@@ -104,7 +105,7 @@ One install brings what the method leans on:
 |---|---|---|
 | `humanizer` skill | The copy pass in phase 3 and every report: strips generated patterns, matches the owner's voice from a sample of their writing | `skills/humanizer` (MIT, by Siqi Chen) |
 | Playwright MCP server | Hands-on browsing while building and reviewing: screenshots at real viewports, page state, clicking through a flow | `.mcp.json` in the plugin, runs `npx @playwright/mcp` |
-| Playwright library | The twelve scripts | `scripts/package.json` |
+| Playwright library | The scripts | `scripts/package.json` |
 
 Design skills for taste, motion, interface polish and critique help in phases 3 to 5 but aren't bundled. The README's "Skills that help" table lists the ones used before, with install commands. Use any that are installed; ask the owner before installing new ones.
 

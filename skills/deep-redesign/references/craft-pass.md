@@ -67,9 +67,15 @@ Copy fails in the same few ways, and a script finds most of them:
 - "Are you sure?" instead of naming what will be lost. If it can be undone, skip the dialog and offer Undo;
 - an error that gives a code or "Invalid" instead of what happened and how to fix it;
 - one thing with two names ("log in" on one screen, "sign in" on the next). Pick one and write it in the project's glossary;
+- a price or figure that leaves the reader to do the math ("$21.66 for each GB"). Say what it means for them ("$64.99 is a lot for 3 GB");
+- a line that explains how the product works or why it is good, on a page the reader is already using. Cut it. Keep prices, dates, who gets what, and what can't be undone;
+- a link where the next step deserves a button, or two loose links where a menu would do;
+- a line that only makes sense beside the one above it. Read each line alone, as a stranger;
 - a label that changes while it works and resizes its button. Hold the width, and keep the accessible name.
 
 Checkers, if installed: `find ~/.claude -name 'check-ux-writing.mjs' -o -name 'check-interaction-states.mjs'`, then `node <checker> <src folder>`. They read source and change nothing. Both are heuristics: a proper name reads as Title Case, and a ring removed from a heading that only script can focus is fine. Judge each finding; the product's own voice and casing rule win. From [batuhankarasakal/Skills](https://github.com/batuhankarasakal/Skills) (MIT).
+
+If a screen asks for a yes, takes money, sends something, can fail, or shows an ad, use the `agent-asks` skill if it is installed: it lists the slots each of those screens must fill.
 
 ## 10. When the work is in a Figma file
 
@@ -82,6 +88,8 @@ A screenshot resolves variables, so it hides what is wrong underneath. After eac
 - buttons match the size, radius and padding rules.
 
 Print a count per line and what was fixed.
+
+Draw the screens in Figma from the running site with a script, after the code is settled, so one command redraws them. A Figma file fixed by hand falls behind on the next change. Keep only current work in a file someone will be shown.
 
 ## 11. The footer
 

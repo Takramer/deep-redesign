@@ -22,20 +22,25 @@ Each note is a failure seen in a real redesign, and the rule it leaves behind. R
 10. **You probably don't need an animation library.** CSS, view transitions and the Web Animations API cover most moments.
 11. **Drawn device frames look fake.** Use real manufacturer bezels at true relative scale.
 
+12. **A picture of the product drifts from the product.** A sample card drawn by hand for a marketing page misses every later fix. Show the real component. When the owner marks a fault in one place, search for every other copy of that part, website, app and Figma, before calling it fixed.
+13. **The happy path hides the rest.** Nobody looks at a state they cannot reach. Give the test build a switch that makes the next action fail, kept outside the product's own screens, and take screenshots of every failure.
+
 ## Checks
 
-12. **A stale preview server checks an old build.** Checks serve the folder they test.
-13. **Simulated readers are cheap, fast and useful, and still not a user test.**
+14. **A stale preview server checks an old build.** Checks serve the folder they test.
+15. **Simulated readers are cheap, fast and useful, and still not a user test.**
+16. **A new check has to catch the old fault.** Run it once on the version that had the fault. If it passes there, it checks nothing.
+17. **A fix is live only when every copy is.** Local, the deployed site, the review folder, the Figma file. Wait 15 seconds after a deploy before you judge it.
 
 ## Launch
 
-14. **The CDN can rewrite the email address.** Email obfuscation turns addresses into a script-decoded placeholder. The local build is correct, so only a live check finds it.
-15. **Old share cards are the network's cache.** If the server sends the new card and the network shows the old one, refresh it at the network.
-16. **A push can succeed while its hook fails.** Check hook output.
-17. **The deploy can carry hundreds of megabytes nobody uses.** Check the build folder, not only the pages.
-18. **Free-tier limits are generous for a static site.** Measure against them before adding a bucket or an image service.
-19. **Bot settings block more than intended.** A switch meant to stop AI training can also turn away the answer engines that cite the site. Check each crawler kind.
+18. **The CDN can rewrite the email address.** Email obfuscation turns addresses into a script-decoded placeholder. The local build is correct, so only a live check finds it.
+19. **Old share cards are the network's cache.** If the server sends the new card and the network shows the old one, refresh it at the network.
+20. **A push can succeed while its hook fails.** Check hook output.
+21. **The deploy can carry hundreds of megabytes nobody uses.** Check the build folder, not only the pages.
+22. **Free-tier limits are generous for a static site.** Measure against them before adding a bucket or an image service.
+23. **Bot settings block more than intended.** A switch meant to stop AI training can also turn away the answer engines that cite the site. Check each crawler kind.
 
 ## Cost
 
-20. **One long chat spends a large share of the budget rereading itself.** Fresh sessions per round, started from a short handoff page, cut that. See [08-running-it.md](08-running-it.md).
+24. **One long chat spends a large share of the budget rereading itself.** Fresh sessions per round, started from a short handoff page, cut that. See [08-running-it.md](08-running-it.md).
