@@ -85,7 +85,7 @@ It also sets how parallel work comes back together. Research and direction happe
 
 ## The scripts
 
-Twelve Node scripts built on Playwright, plus a shared helper. Each takes a URL (local preview, branch preview or live site) or a build folder, which it serves itself. Pages come from the arguments or from `sitemap.xml`. Each prints one line per failure and exits 1 on any failure, so it can gate a merge. `BROWSER=webkit` or `firefox` switches engines.
+Thirteen Node scripts built on Playwright, plus a shared helper. Each takes a URL (local preview, branch preview or live site) or a build folder, which it serves itself. Pages come from the arguments or from `sitemap.xml`. Each prints one line per failure and exits 1 on any failure, so it can gate a merge. `BROWSER=webkit` or `firefox` switches engines.
 
 | Script | What it checks |
 |---|---|
@@ -95,6 +95,7 @@ Twelve Node scripts built on Playwright, plus a shared helper. Each takes a URL 
 | `keyboard.mjs` | A Tab path through every page: names, visible focus, nothing off screen, no trap, nothing skipped, no fake buttons, focus kept when menus and dialogs open and close |
 | `contrast.mjs` | Every colour pair by APCA and WCAG 2.2 AA, light and dark, every state, with fixes from the project's tokens |
 | `layout-shift.mjs` | Layout shift on slow 4G with the cache off, and after clicks and typing |
+| `room.mjs` | Room to read, with every menu and fold opened in turn: words on words, shapes on words, and words too close to the edge of their box |
 | `reader.mjs` | The tool simulated readers use: text, accessibility tree, headings, links, tab path, reflow, screenshots |
 | `crawler-view.mjs` | What search, share-card, answer-engine and training crawlers each get; robots.txt per crawler; CDN email rewrites |
 | `live-parity.mjs` | The live site against the build, page by page, with known CDN rewrites named |
@@ -127,7 +128,7 @@ skills/deep-redesign/
                         contrast and readability, the craft pass, engineering habits
   templates/            brief, research file, implications, ledger, motion spec,
                         test kit, reader profile, reader agent, round report, progress entry
-  scripts/              the twelve checks, lib.mjs, package.json for Playwright
+  scripts/              the thirteen checks, lib.mjs, package.json for Playwright
 ```
 
 ## Install
